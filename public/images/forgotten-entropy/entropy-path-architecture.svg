@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; fill: #475569; }
+      .section { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .box-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .box-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #334155; }
+      .box-title-inv { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #ffffff; }
+      .box-sub-inv-green { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #ccfbf1; }
+      .box-sub-inv-red { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #ffe4e6; }
+      .box-title-muted { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #64748b; }
+      .box-sub-muted { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #64748b; }
+      .box-title-red { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #9f1239; }
+      .mono { font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; font-size: 11.5px; }
+      .pill { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .footnote { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #64748b; }
+    </style>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="675" class="bg"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="48" y="54" class="title">Key Length vs. Effective Entropy vs. Actual Execution Path</text>
+  <text x="48" y="79" class="subtitle">Why an air-gapped 256-bit key can fail before it is ever used: hashing and output tests cannot verify where entropy originated.</text>
+
+  <!-- LANE 1: INTENDED / VERIFIED PATH -->
+  <rect x="48" y="106" width="1104" height="170" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="70" y="132" class="section" fill="#0f766e">1. Intended &amp; Verified Key-Generation Path (Fail-Closed)</text>
+
+  <!-- Box 1A -->
+  <rect x="70" y="148" width="225" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="86" y="173" class="box-title">Approved Entropy Source</text>
+  <text x="86" y="194" class="box-sub">Hardware TRNG / OS CSPRNG</text>
+  <text x="86" y="213" class="mono" fill="#0f766e">RNG_DR / SecureRandom</text>
+  <text x="86" y="236" class="pill" fill="#0f766e">High min-entropy provenance</text>
+
+  <!-- Arrow 1A -> 1B -->
+  <line x1="295" y1="201" x2="341" y2="201" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Box 1B -->
+  <rect x="348" y="148" width="235" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="364" y="173" class="box-title">Build &amp; Runtime Gate</text>
+  <text x="364" y="194" class="box-sub">Value-checked guard + symbol</text>
+  <text x="364" y="212" class="box-sub">or provenance verification</text>
+  <text x="364" y="236" class="mono" fill="#0f766e">Fail closed if unapproved</text>
+
+  <!-- Arrow 1B -> 1C -->
+  <line x1="583" y1="201" x2="629" y2="201" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Box 1C -->
+  <rect x="636" y="148" width="215" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="652" y="173" class="box-title">DRBG &amp; Conditioning</text>
+  <text x="652" y="194" class="box-sub">SP 800-90A Hash_DRBG /</text>
+  <text x="652" y="212" class="box-sub">SHA-256 + optional user mix</text>
+  <text x="652" y="236" class="box-sub" fill="#0f766e">Preserves input min-entropy</text>
+
+  <!-- Arrow 1C -> 1D -->
+  <line x1="851" y1="201" x2="897" y2="201" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Box 1D -->
+  <rect x="904" y="148" width="226" height="106" rx="8" fill="#0f766e" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="920" y="175" class="box-title-inv">256-bit Secret Key</text>
+  <text x="920" y="197" class="box-sub-inv-green">Output length: 256 bits</text>
+  <text x="920" y="216" class="box-sub-inv-green">Search space: infeasible</text>
+  <text x="920" y="238" class="pill" fill="#ffffff">Air gap protects strong key</text>
+
+  <!-- LANE 2: SILENT MISBINDING PATH -->
+  <rect x="48" y="296" width="1104" height="214" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+  <text x="70" y="322" class="section" fill="#be123c">2. Silent Misbinding Failure Mode (What Actually Happened)</text>
+
+  <!-- Unused HW box (ghosted) -->
+  <rect x="70" y="338" width="225" height="58" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <text x="86" y="361" class="box-title-muted">Hardware TRNG Present</text>
+  <text x="86" y="381" class="box-sub-muted">Compiled in binary, never reached</text>
+
+  <!-- Active Weak PRNG box -->
+  <rect x="70" y="408" width="225" height="84" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+  <text x="86" y="431" class="box-title-red">Software PRNG Bound</text>
+  <text x="86" y="451" class="box-sub">Seeded from timers / small state</text>
+  <text x="86" y="471" class="mono" fill="#be123c">Small reachable set |S|</text>
+
+  <!-- Arrow 2A -> 2B -->
+  <line x1="295" y1="450" x2="341" y2="450" stroke="#be123c" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Box 2B -->
+  <rect x="348" y="356" width="235" height="136" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+  <text x="364" y="381" class="box-title-red">Ineffective Guard / Link</text>
+  <text x="364" y="402" class="mono" fill="#be123c">#ifndef / containsKey()</text>
+  <text x="364" y="422" class="box-sub">Checks existence, not value.</text>
+  <text x="364" y="441" class="box-sub">Compatible interface links with</text>
+  <text x="364" y="459" class="box-sub">zero compiler or runtime errors.</text>
+  <text x="364" y="481" class="pill" fill="#be123c">Build &amp; boot succeed silently</text>
+
+  <!-- Arrow 2B -> 2C -->
+  <line x1="583" y1="424" x2="629" y2="424" stroke="#be123c" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Box 2C -->
+  <rect x="636" y="356" width="215" height="136" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+  <text x="652" y="381" class="box-title-red">SHA-256 / SHA-256d</text>
+  <text x="652" y="402" class="box-sub">Strong diffusion (~50% bit flip)</text>
+  <text x="652" y="421" class="box-sub">Passes uniformity &amp; SP 800-22</text>
+  <text x="652" y="443" class="mono" fill="#9f1239">|H(S)| &lt;= |S|</text>
+  <text x="652" y="464" class="box-sub">Cannot add entropy that</text>
+  <text x="652" y="481" class="box-sub">was never in the input.</text>
+
+  <!-- Arrow 2C -> 2D -->
+  <line x1="851" y1="424" x2="897" y2="424" stroke="#be123c" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Box 2D -->
+  <rect x="904" y="356" width="226" height="136" rx="8" fill="#be123c" stroke="#be123c" stroke-width="2"/>
+  <text x="920" y="383" class="box-title-inv">256-bit Secret Key</text>
+  <text x="920" y="405" class="box-sub-inv-red">Output length: STILL 256 bits</text>
+  <text x="920" y="424" class="box-sub-inv-red">Functional tests: ALL PASS</text>
+  <text x="920" y="443" class="box-sub-inv-red">Public key / address = oracle</text>
+  <text x="920" y="471" class="pill" fill="#ffffff">Reconstructable offline</text>
+
+  <!-- Bottom 3 Empirical Takeaway Cards -->
+  <rect x="48" y="530" width="352" height="106" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="66" y="555" class="section" fill="#1e293b">Key Length != Security Strength</text>
+  <text x="66" y="578" class="box-sub">java.util.Random emits 256-bit keys from a</text>
+  <text x="66" y="597" class="box-sub">48-bit state; 2 nextInt() outputs recovered</text>
+  <text x="66" y="616" class="box-sub">its state in <tspan font-weight="700" fill="#0f172a">0.074 ms median</tspan> (30/30 exact).</text>
+
+  <rect x="424" y="530" width="352" height="106" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="442" y="555" class="section" fill="#1e293b">Hashing != Entropy Creation</text>
+  <text x="442" y="578" class="box-sub">2^16 inputs -&gt; SHA-256d: <tspan font-weight="700" fill="#0f172a">49.97%</tspan> 1-bit</text>
+  <text x="442" y="597" class="box-sub">avalanche, yet still only <tspan font-weight="700" fill="#0f172a">65,536</tspan> outputs</text>
+  <text x="442" y="616" class="box-sub">(2^-240 of 2^256); recovered in <tspan font-weight="700" fill="#0f172a">2.83 ms</tspan>.</text>
+
+  <rect x="800" y="530" width="352" height="106" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="818" y="555" class="section" fill="#1e293b">Uniform Output != Unpredictable</text>
+  <text x="818" y="578" class="box-sub">1 MB fixed-seed SHA-256 stream (0 secret</text>
+  <text x="818" y="597" class="box-sub">bits): H=<tspan font-weight="700" fill="#0f172a">7.99985</tspan> bits/B, chi2=<tspan font-weight="700" fill="#0f172a">208.29</tspan>,</text>
+  <text x="818" y="616" class="box-sub">10,000/10,000 blocks pass distinct-byte check.</text>
+
+  <text x="48" y="658" class="footnote">Source: the-forgotten-entropy (Java 21.0.13.1, Apple M4, synthetic lab runs). Inspired by the 2026 COLDCARD postmortem (Coinkite, Nov 2026) &amp; Keylabs review (Oct 2026).</text>
+</svg>

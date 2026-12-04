@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="560" viewBox="0 0 1160 560">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; fill: #475569; }
+      .file-hdr { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; fill: #e2e8f0; }
+      .code-dim { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11.5px; fill: #94a3b8; }
+      .code-hi-red { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #fda4af; }
+      .code-hi-amber { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #fcd34d; }
+      .code-hi-green { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; fill: #6ee7b7; }
+      .badge-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; }
+      .badge-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #334155; }
+      .step-num { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .footnote { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748b; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="560" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1160" height="5" fill="#0f172a"/>
+
+  <text x="36" y="42" class="title">How Three Normal Files Created a Five-Year Silent Bug</text>
+  <text x="36" y="64" class="subtitle">Each file looked reasonable in isolation. Across two git submodules, #ifndef vs. #if silently bound seed generation to a software PRNG.</text>
+
+  <!-- FILE 1: mpconfigboard.h -->
+  <rect x="36" y="92" width="335" height="196" rx="10" fill="#0f172a"/>
+  <rect x="36" y="92" width="335" height="32" rx="10" fill="#1e293b"/>
+  <rect x="36" y="112" width="335" height="12" fill="#1e293b"/>
+  <circle cx="56" cy="108" r="10" fill="#475569"/>
+  <text x="56" y="112" text-anchor="middle" class="step-num">1</text>
+  <text x="74" y="112" class="file-hdr">COLDCARD / mpconfigboard.h</text>
+
+  <text x="52" y="152" class="code-dim">// We have our own HW RNG driver</text>
+  <text x="52" y="174" class="code-hi-amber">#define MICROPY_HW_ENABLE_RNG (0)</text>
+
+  <rect x="50" y="200" width="307" height="72" rx="6" fill="#1e293b"/>
+  <text x="62" y="220" class="code-hi-amber">What the author meant:</text>
+  <text x="62" y="240" class="code-dim">"Turn off MicroPython's RNG;</text>
+  <text x="62" y="258" class="code-dim"> our board has its own TRNG."</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="371" y1="186" x2="405" y2="186" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+
+  <!-- FILE 2: libngu/ngu/random.c -->
+  <rect x="412" y="92" width="335" height="196" rx="10" fill="#0f172a"/>
+  <rect x="412" y="92" width="335" height="32" rx="10" fill="#9f1239"/>
+  <rect x="412" y="112" width="335" height="12" fill="#9f1239"/>
+  <circle cx="432" cy="108" r="10" fill="#be123c"/>
+  <text x="432" y="112" text-anchor="middle" class="step-num">2</text>
+  <text x="450" y="112" class="file-hdr">libNgU / ngu/random.c</text>
+
+  <text x="428" y="150" class="code">extern uint32_t rng_get(void);</text>
+  <text x="428" y="170" class="code-hi-red">#ifndef MICROPY_HW_ENABLE_RNG</text>
+  <text x="428" y="188" class="code-dim">  #error "get a HW TRNG plz"</text>
+  <text x="428" y="206" class="code">#endif</text>
+
+  <rect x="426" y="220" width="307" height="54" rx="6" fill="#4c0519"/>
+  <text x="438" y="240" class="code-hi-red">Guard checks EXISTENCE, not VALUE:</text>
+  <text x="438" y="259" class="code">0 is still defined -&gt; #error skipped!</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="747" y1="186" x2="781" y2="186" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-red)"/>
+
+  <!-- FILE 3: micropython/ports/stm32/rng.c -->
+  <rect x="788" y="92" width="336" height="196" rx="10" fill="#0f172a"/>
+  <rect x="788" y="92" width="336" height="32" rx="10" fill="#9f1239"/>
+  <rect x="788" y="112" width="336" height="12" fill="#9f1239"/>
+  <circle cx="808" cy="108" r="10" fill="#be123c"/>
+  <text x="808" y="112" text-anchor="middle" class="step-num">3</text>
+  <text x="826" y="112" class="file-hdr">MicroPython / stm32/rng.c</text>
+
+  <text x="804" y="150" class="code-dim">#if MICROPY_HW_ENABLE_RNG  // 0 = false</text>
+  <text x="804" y="168" class="code-dim">  return RNG-&gt;DR;          // skipped</text>
+  <text x="804" y="186" class="code-hi-red">#else</text>
+  <text x="804" y="204" class="code-hi-red">  uint32_t rng_get(void) {</text>
+  <text x="804" y="222" class="code-hi-red">    return pyb_rng_yasmarang();</text>
+  <text x="804" y="240" class="code-hi-red">  }</text>
+  <text x="804" y="258" class="code-hi-red">#endif</text>
+
+  <!-- LINKER OUTCOME SECTION -->
+  <rect x="36" y="324" width="1088" height="194" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="58" y="352" class="badge-title" fill="#0f172a">What Ended Up Inside the Shipped Firmware Binary</text>
+
+  <!-- Active bad link box -->
+  <rect x="58" y="370" width="520" height="128" rx="9" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+  <text x="76" y="396" class="badge-title" fill="#be123c">Wallet Seed Path (Actually Executed)</text>
+  <text x="76" y="420" class="badge-body">seed = ngu.random.bytes(32)  --&gt;  calls extern rng_get()</text>
+  <text x="76" y="442" class="badge-body">Linker resolves rng_get() to MicroPython's pyb_rng_yasmarang().</text>
+  <text x="76" y="464" class="badge-body">No compiler error. No linker conflict. Seeded from UID + timers.</text>
+  <text x="76" y="485" class="badge-title" fill="#9f1239">Result: Software PRNG silently used for 1,949 days.</text>
+
+  <!-- Unused good hardware driver box -->
+  <rect x="606" y="370" width="496" height="128" rx="9" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="624" y="396" class="badge-title" fill="#0f766e">COLDCARD Hardware TRNG Driver (Present, Not Reached)</text>
+  <text x="624" y="420" class="badge-body">stm32/COLDCARD/rng.c exported random32() &amp; random_buffer(),</text>
+  <text x="624" y="442" class="badge-body">not a global rng_get() symbol. Other features called it via ckcc.</text>
+  <text x="624" y="464" class="badge-body">Reviewers saw real hardware TRNG code inside the firmware</text>
+  <text x="624" y="485" class="badge-title" fill="#0f766e">and assumed wallet seed generation was calling it.</text>
+
+  <!-- Vertical connector from File 3 down to Active bad link box -->
+  <path d="M 956 288 L 956 306 L 500 306 L 500 364" fill="none" stroke="#be123c" stroke-width="2.2" marker-end="url(#arr-red)"/>
+
+  <text x="36" y="544" class="footnote">Source-verified against Coldcard/firmware (commit b18723dd), switck/libngu (ngu/random.c:22-31), MicroPython (ports/stm32/rng.c), and Keylabs review (Oct 2026).</text>
+</svg>

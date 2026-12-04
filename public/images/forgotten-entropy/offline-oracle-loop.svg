@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="430" viewBox="0 0 1120 430">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13.5px; fill: #475569; }
+      .zone { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .box-t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .box-b { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12.2px; fill: #334155; }
+      .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11.5px; }
+      .wall-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f766e; letter-spacing: 0.08em; }
+      .footnote { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748b; }
+    </style>
+    <marker id="oa-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="oa-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+    </marker>
+    <marker id="oa-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="430" fill="#ffffff"/>
+  <text x="36" y="38" class="title">Why an Air Gap Cannot Protect a Weakly Generated Key</text>
+  <text x="36" y="60" class="subtitle">The private key never crosses the air gap — only a public address or verification tag does. That public value is all an offline attacker needs.</text>
+
+  <!-- LEFT ZONE: AIR-GAPPED DEVICE -->
+  <rect x="36" y="84" width="380" height="296" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.6"/>
+  <text x="56" y="110" class="zone" fill="#0f766e">Air-Gapped Device (Never Online)</text>
+
+  <rect x="56" y="128" width="340" height="72" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="72" y="152" class="box-t">1. Picks a seed from a small space</text>
+  <text x="72" y="172" class="box-b">Weak PRNG state (e.g., Lab: [0, 2^20))</text>
+  <text x="72" y="190" class="mono" fill="#be123c">Secret stays locked inside device</text>
+
+  <line x1="226" y1="200" x2="226" y2="224" stroke="#334155" stroke-width="2" marker-end="url(#oa-slate)"/>
+
+  <rect x="56" y="232" width="340" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="72" y="256" class="box-t">2. Derives 256-bit private key</text>
+  <text x="72" y="276" class="box-b">Full 256 bits — looks completely normal</text>
+
+  <line x1="226" y1="294" x2="226" y2="314" stroke="#334155" stroke-width="2" marker-end="url(#oa-slate)"/>
+
+  <rect x="56" y="320" width="340" height="44" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="72" y="347" class="box-t" fill="#1e3a8a">3. Publishes ONLY public address / tag</text>
+
+  <!-- AIR GAP WALL -->
+  <line x1="468" y1="84" x2="468" y2="380" stroke="#0f766e" stroke-width="3" stroke-dasharray="8,6"/>
+  <rect x="430" y="160" width="76" height="54" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="468" y="183" text-anchor="middle" class="wall-lbl">AIR</text>
+  <text x="468" y="201" text-anchor="middle" class="wall-lbl">GAP</text>
+
+  <!-- Arrow crossing air gap: ONLY PUBLIC VALUE -->
+  <path d="M 396 342 L 498 342 L 498 264 L 534 264" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#oa-blue)"/>
+  <rect x="408" y="315" width="84" height="21" rx="4" fill="#dbeafe"/>
+  <text x="450" y="329" text-anchor="middle" class="mono" fill="#1e40af">public only</text>
+
+  <!-- RIGHT ZONE: OFFLINE ATTACKER -->
+  <rect x="520" y="84" width="564" height="296" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.6"/>
+  <text x="540" y="110" class="zone" fill="#be123c">Offline Observer (Zero Access to Device)</text>
+
+  <rect x="540" y="130" width="240" height="72" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="1.6"/>
+  <text x="556" y="154" class="box-t">A. Try candidate seed</text>
+  <text x="556" y="174" class="mono" fill="#be123c">s = 0, 1, 2, 3, ...</text>
+  <text x="556" y="192" class="box-b">Enumerate weak seed space</text>
+
+  <line x1="780" y1="166" x2="816" y2="166" stroke="#be123c" stroke-width="2" marker-end="url(#oa-red)"/>
+
+  <rect x="824" y="130" width="240" height="72" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="1.6"/>
+  <text x="840" y="154" class="box-t">B. Re-run public math</text>
+  <text x="840" y="174" class="box-b">candidate key -&gt;</text>
+  <text x="840" y="192" class="box-b">candidate public address/tag</text>
+
+  <line x1="944" y1="202" x2="944" y2="230" stroke="#be123c" stroke-width="2" marker-end="url(#oa-red)"/>
+
+  <!-- Comparison box -->
+  <rect x="540" y="238" width="524" height="52" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="802" y="261" text-anchor="middle" class="box-t">C. Does candidate public tag == target public tag?</text>
+  <text x="802" y="280" text-anchor="middle" class="box-b">Public address / tag acts as a free, unlimited offline oracle</text>
+
+  <!-- Loop back on NO -->
+  <path d="M 650 238 L 650 208" fill="none" stroke="#be123c" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#oa-red)"/>
+  <text x="660" y="226" class="mono" fill="#be123c">No -&gt; next s</text>
+
+  <!-- Match box on YES -->
+  <rect x="540" y="310" width="524" height="54" rx="8" fill="#be123c"/>
+  <text x="802" y="334" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Match! Exact private key reconstructed offline.</text>
+  <text x="802" y="353" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="12" fill="#ffe4e6">In Experiment B (synthetic 2^20 domain): 15/15 recovered in 48.15 ms median.</text>
+
+  <line x1="802" y1="290" x2="802" y2="306" stroke="#be123c" stroke-width="2.2" marker-end="url(#oa-red)"/>
+
+  <text x="36" y="410" class="footnote">Conceptual model of Experiment B (OfflineSeedRecoveryExperiment.java). The air gap blocks exfiltration, not guessing over a small seed domain.</text>
+</svg>
