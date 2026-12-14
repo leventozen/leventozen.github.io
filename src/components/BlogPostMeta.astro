@@ -1,6 +1,7 @@
 ---
 import { getBlogPostMeta } from "../lib/seo";
 import {
+  SITE_NAME,
   SITE_TITLE,
   SITE_DESCRIPTION,
   SITE_URL,
@@ -19,6 +20,10 @@ export interface Props {
   pagePath?: string;
   categories?: string[];
   tags?: string[];
+  wordCount?: number;
+  readingTimeMinutes?: number;
+  series?: string;
+  citations?: string[];
   ogImageAbsoluteUrl?: string;
   ogImageAltText?: string;
   ogImageWidth?: number;
@@ -32,6 +37,10 @@ const {
   publishDate,
   categories = [],
   tags = [],
+  wordCount,
+  readingTimeMinutes,
+  series,
+  citations = [],
   ogImageAbsoluteUrl,
   ogImageAltText,
   ogImageWidth = 1200,
@@ -41,15 +50,15 @@ const {
 const keywords = [...categories, ...tags];
 const pageUrl = pagePath ? new URL(pagePath, SITE_URL).toString() : undefined;
 const resolvedOgImage =
-  ogImageAbsoluteUrl || `${SITE_URL}/images/og.jpg`;
-const resolvedOgImageType = /\.png$/i.test(resolvedOgImage)
-  ? "image/png"
-  : "image/jpeg";
+  ogImageAbsoluteUrl || `${SITE_URL}/images/og.png`;
+const resolvedOgImageType = /\.jpe?g$/i.test(resolvedOgImage)
+  ? "image/jpeg"
+  : "image/png";
 const resolvedOgImageAlt =
   ogImageAltText || `Preview image for ${title || SITE_TITLE}`;
 
 const { meta, og, twitter } = getBlogPostMeta({
-  title: title || SITE_TITLE,
+  title: title ? `${title} | ${SITE_NAME}` : SITE_TITLE,
   description: description || SITE_DESCRIPTION,
   canonicalUrl: pageUrl,
   pageUrl,
@@ -76,6 +85,11 @@ const structuredData =
     authorName: MY_NAME,
     siteUrl: SITE_URL,
     keywords,
+    section: categories[0],
+    wordCount,
+    readingTimeMinutes,
+    series,
+    citations,
   });
 ---
 
@@ -83,21 +97,28 @@ const structuredData =
 <title>{meta.title}</title>
 <meta name="title" content={meta.title} />
 {meta.description && <meta name="description" content={meta.description} />}
+<meta name="author" content={MY_NAME} />
 {keywords.length > 0 && <meta name="keywords" content={keywords.join(", ")} />}
 {meta.canonicalUrl && <link rel="canonical" href={meta.canonicalUrl} />}
 <link
   rel="alternate"
   type="application/rss+xml"
-  title={`${SITE_TITLE} RSS feed`}
+  title={`${SITE_NAME} RSS feed`}
   href="/rss.xml"
+/>
+<link
+  rel="alternate"
+  type="text/plain"
+  title={`${SITE_NAME} LLMs.txt`}
+  href="/llms.txt"
 />
 
 <!-- Open Graph / Facebook -->
-{og.title && <meta property="og:title" content={og.title} />}
+{og.title && <meta property="og:title" content={title || SITE_TITLE} />}
 {og.description && <meta property="og:description" content={og.description} />}
 {og.type && <meta property="og:type" content={og.type} />}
 {og.url && <meta property="og:url" content={og.url} />}
-<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:locale" content="en_US" />
 {og.author && <meta property="article:author" content={og.author} />}
 {
@@ -114,25 +135,21 @@ const structuredData =
 {og.imageWidth && <meta property="og:image:width" content={og.imageWidth} />}
 {og.imageHeight && <meta property="og:image:height" content={og.imageHeight} />}
 
-<!-- Twitter -->
-{twitter.title && <meta property="twitter:title" content={twitter.title} />}
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+{twitter.title && <meta name="twitter:title" content={title || SITE_TITLE} />}
 {
   twitter.description && (
-    <meta property="twitter:description" content={twitter.description} />
+    <meta name="twitter:description" content={twitter.description} />
   )
 }
-{twitter.site && <meta property="twitter:site" content={twitter.site} />}
-{
-  twitter.creator && (
-    <meta property="twitter:creator" content={twitter.creator} />
-  )
-}
-<meta property="twitter:card" content="summary_large_image" />
-{pageUrl && <meta property="twitter:url" content={pageUrl} />}
-{twitter.image && <meta property="twitter:image" content={twitter.image} />}
+{twitter.site && <meta name="twitter:site" content={twitter.site} />}
+{twitter.creator && <meta name="twitter:creator" content={twitter.creator} />}
+{pageUrl && <meta name="twitter:url" content={pageUrl} />}
+{twitter.image && <meta name="twitter:image" content={twitter.image} />}
 {
   twitter.imageAlt && (
-    <meta property="twitter:image:alt" content={twitter.imageAlt} />
+    <meta name="twitter:image:alt" content={twitter.imageAlt} />
   )
 }
 {

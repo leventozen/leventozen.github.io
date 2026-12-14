@@ -1,20 +1,25 @@
 ---
 /*
-  This is not a layout but just a component that's used in layouts.
+  Initializes light/dark mode before first paint to prevent theme flash.
 */
 ---
 
 <script is:inline>
-  // Follow the system color scheme by default. A manual toggle can override it.
   (function () {
     if (typeof window === "undefined") return;
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
+    function getStoredTheme() {
+      try {
+        const stored = localStorage.getItem("theme");
+        if (stored === "dark" || stored === "light") return stored;
+      } catch (e) {}
+      return null;
+    }
+
     function getPreferredTheme() {
-      const stored = sessionStorage.getItem("theme");
-      if (stored === "dark" || stored === "light") return stored;
-      return media.matches ? "dark" : "light";
+      return getStoredTheme() || (media.matches ? "dark" : "light");
     }
 
     function applyTheme(theme) {
@@ -24,19 +29,18 @@
       if (theme === "dark") {
         root.classList.add("dark");
         root.classList.remove("light");
-        if (themeColor) themeColor.content = "#0e141b";
+        if (themeColor) themeColor.content = "#0b0f17";
       } else {
         root.classList.remove("dark");
         root.classList.add("light");
-        if (themeColor) themeColor.content = "#ffffff";
+        if (themeColor) themeColor.content = "#f4f2ec";
       }
     }
 
     applyTheme(getPreferredTheme());
 
-    media.addEventListener("change", () => {
-      // Only track the OS theme while the user has not picked a manual override.
-      if (!sessionStorage.getItem("theme")) {
+    media.addEventListener("change", function () {
+      if (!getStoredTheme()) {
         applyTheme(getPreferredTheme());
       }
     });

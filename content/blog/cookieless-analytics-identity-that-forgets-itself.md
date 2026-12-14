@@ -1,6 +1,6 @@
 ---
 external: false
-featured: true
+featured: false
 title: "When Privacy Becomes a Distributed Systems Problem: Cookieless Analytics with an Identity That Forgets Itself"
 description: "Measuring what a broken checkout costs without storing anything on the visitor's device: a daily salt, server-side sessions, clocks you can't trust, and the grey area it all sits in."
 date: 2026-10-18

@@ -1,14 +1,7 @@
 ---
-/* 
-  This layout is used in pages that render markdoc content
-  - pages/blog/[slug].astro
-*/
-
-// Import the global.css file here so that it is included on
 import "../styles/global.css";
 
 import GoogleFont from "./GoogleFont.astro";
-import FontAwesome from "./FontAwesome.astro";
 import ThemeScript from "./ThemeScript.astro";
 import Favicon from "./Favicon.astro";
 import Header from "../components/Header.astro";
@@ -19,9 +12,11 @@ import References from "../components/References.astro";
 import ShareButtons from "../components/ShareButtons.astro";
 import PostNavigation from "../components/PostNavigation.astro";
 import { WORDS_PER_MINUTE } from "../lib/reading-time";
+import type { TocHeading } from "../lib/toc";
 
 export interface Props {
   title: string;
+  description?: string;
   date: Date;
   readingTime?: number;
   pageUrl?: string;
@@ -31,6 +26,7 @@ export interface Props {
   tags?: string[];
   series?: string;
   seriesPart?: number;
+  headings?: TocHeading[];
   references?: Array<{
     title: string;
     url: string;
@@ -49,43 +45,73 @@ const {
   tags = [],
   series,
   seriesPart,
+  headings = [],
   references = [],
 } = Astro.props;
+
 const formattedDate = new Date(date).toLocaleDateString("en-us", {
   year: "numeric",
   month: "short",
   day: "numeric",
 });
+
+const showToc = headings.length >= 2;
 ---
 
 <!DOCTYPE html>
 <html class="theme-sleek" lang="en">
   <head>
-    <!-- Global Metadata -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="generator" content="Blogster" />
+    <meta name="generator" content="Astro" />
     <Favicon />
     <slot name="meta" />
     <GoogleFont />
     <ThemeScript />
-    <FontAwesome />
   </head>
 
-  <body
-    class="min-h-screen max-w-3xl mx-auto px-6 sm:px-8"
-  >
-    <Header />
-    <main id="main">
-      <section class="blog-post prose max-w-none prose-sleek">
-        <div class="not-prose">
-          <SeriesLabel series={series} seriesPart={seriesPart} />
-        </div>
-        <h1 class="m-0 mb-[0.25em]">{title}</h1>
-        <div class="not-prose mb-[2em]">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2 text-text-muted">
+  <body class="min-h-screen flex flex-col bg-bg-body text-text-body">
+    <!-- Subtle top reading progress bar -->
+    <div
+      id="reading-progress"
+      class="fixed top-0 left-0 z-50 h-[2.5px] w-0 bg-primary-main transition-[width] duration-75 ease-out"
+      aria-hidden="true"
+    ></div>
+
+    <Header wide={true} />
+
+    <main
+      id="main"
+      class="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14"
+    >
+      <div class="mb-6">
+        <a
+          href="/blog/"
+          class="unset inline-flex items-center gap-1.5 font-mono text-xs text-text-muted hover:text-primary-main transition-colors"
+        >
+          <span>←</span>
+          <span>All writing</span>
+        </a>
+      </div>
+
+      <div
+        class:list={[
+          "grid grid-cols-1 gap-12 items-start",
+          showToc ? "lg:grid-cols-[minmax(0,1fr)_14.5rem]" : "",
+        ]}
+      >
+        <article class="min-w-0 max-w-[700px]">
+          <header class="mb-9 pb-7 border-b border-border-subtle">
+            <SeriesLabel series={series} seriesPart={seriesPart} />
+
+            <h1
+              class="font-heading text-3xl sm:text-[2.5rem] font-medium tracking-tight leading-[1.15] text-text-heading m-0"
+            >
+              {title}
+            </h1>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-text-muted">
                 <time datetime={date.toISOString()}>{formattedDate}</time>
                 {
                   readingTime && (
@@ -101,34 +127,112 @@ const formattedDate = new Date(date).toLocaleDateString("en-us", {
                   )
                 }
               </div>
-              <PostTaxonomy categories={categories} tags={tags} />
+              {pageUrl && <ShareButtons url={pageUrl} title={title} />}
             </div>
-            {
-              pageUrl && (
-                <ShareButtons url={pageUrl} title={title} />
-              )
-            }
+
+            <PostTaxonomy categories={categories} tags={tags} />
+          </header>
+
+          <div class="blog-post prose prose-sleek max-w-none">
+            <slot name="content" />
           </div>
-        </div>
-        <slot name="content" />
-        <References references={references} />
-        <PostNavigation previous={previousPost} next={nextPost} />
-      </section>
+
+          <References references={references} />
+          <PostNavigation previous={previousPost} next={nextPost} />
+        </article>
+
+        {
+          showToc && (
+            <aside
+              class="hidden lg:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2"
+              aria-label="Table of contents"
+            >
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-widest text-text-muted mb-3 mt-0">
+                On this page
+              </p>
+              <nav class="toc-nav border-l border-border-subtle">
+                <ul class="unset space-y-1 text-[13px] leading-snug">
+                  {headings.map((h) => (
+                    <li class={h.depth === 3 ? "pl-5" : "pl-3"}>
+                      <a
+                        href={`#${h.id}`}
+                        data-toc-link={h.id}
+                        class="unset toc-link block py-1 text-text-muted hover:text-text-heading transition-colors"
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </aside>
+          )
+        }
+      </div>
     </main>
-    <Footer />
-    <style>
-      body {
-        display: grid;
-        grid-template-areas:
-          "header"
-          "main"
-          "footer";
-        grid-template-rows: 5rem minmax(0, 1fr) 5rem;
-        grid-template-columns: minmax(0, 1fr);
+
+    <Footer wide={true} />
+
+    <script>
+      function initReadingChrome() {
+        // 1. Reading progress bar
+        const progress = document.getElementById("reading-progress");
+        const updateProgress = () => {
+          if (!progress) return;
+          const doc = document.documentElement;
+          const scrollable = doc.scrollHeight - doc.clientHeight;
+          const pct = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
+          progress.style.width = `${pct}%`;
+        };
+        updateProgress();
+        window.addEventListener("scroll", updateProgress, { passive: true });
+
+        // 2. Sticky TOC scroll-spy
+        const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+        if (links.length === 0) return;
+
+        const linkMap = new Map<string, HTMLAnchorElement>();
+        const targets: HTMLElement[] = [];
+        for (const link of links) {
+          const id = link.dataset.tocLink;
+          if (!id) continue;
+          const target = document.getElementById(id);
+          if (target) {
+            linkMap.set(id, link);
+            targets.push(target);
+          }
+        }
+
+        const setActive = (id: string) => {
+          links.forEach((l) => {
+            l.classList.remove("is-active", "text-primary-main", "font-medium");
+            l.classList.add("text-text-muted");
+          });
+          const active = linkMap.get(id);
+          if (active) {
+            active.classList.remove("text-text-muted");
+            active.classList.add("is-active", "text-primary-main", "font-medium");
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0 && visible[0].target.id) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-80px 0px -65% 0px", threshold: 0 }
+        );
+
+        targets.forEach((el) => observer.observe(el));
+        if (targets[0]?.id) setActive(targets[0].id);
       }
-      main {
-        grid-area: main;
-      }
-    </style>
+
+      initReadingChrome();
+      document.addEventListener("astro:page-load", initReadingChrome);
+    </script>
   </body>
 </html>

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://levent.dev/sitemap-index.xml
+# LLM-friendly index: https://levent.dev/llms.txt

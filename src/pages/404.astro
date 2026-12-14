@@ -12,15 +12,29 @@ import { SITE_TITLE } from "../config";
     noIndex={true}
     slot="meta"
   />
-  <section slot="main" class="pt-8">
-    <p class="text-sm text-text-muted m-0">404</p>
-    <h1 class="text-3xl text-text-heading mt-1 mb-3">Page not found</h1>
-    <p class="text-text-body">
+  <section slot="main" class="pt-8 max-w-xl">
+    <p class="font-mono text-xs uppercase tracking-widest text-primary-main m-0 mb-2">
+      Error 404
+    </p>
+    <h1 class="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-text-heading m-0">
+      Page not found
+    </h1>
+    <p class="mt-4 text-text-body leading-relaxed">
       The page may have moved, or the address may be incorrect.
     </p>
-    <p class="flex gap-4 mt-6">
-      <a href="/">Home</a>
-      <a href="/blog/">Blog</a>
-    </p>
+    <div class="mt-7 flex flex-wrap items-center gap-3 font-mono text-xs">
+      <a
+        href="/"
+        class="unset inline-flex items-center rounded-lg border border-text-heading bg-text-heading px-4 py-2 text-bg-body hover:opacity-90 transition-opacity"
+      >
+        ← Home
+      </a>
+      <a
+        href="/blog/"
+        class="unset inline-flex items-center rounded-lg border border-border-subtle bg-bg-surface px-4 py-2 text-text-heading hover:border-primary-main/50 hover:text-primary-main transition-colors"
+      >
+        All writing →
+      </a>
+    </div>
   </section>
 </PageLayout>

@@ -26,7 +26,19 @@ const sortedProjects = projects
     slot="meta"
   />
   <section slot="main">
-    <ul>
+    <header class="mb-8">
+      <p
+        class="font-mono text-xs uppercase tracking-widest text-primary-main m-0 mb-2"
+      >
+        Work
+      </p>
+      <h1
+        class="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-text-heading m-0"
+      >
+        Projects
+      </h1>
+    </header>
+    <ul class="unset divide-y divide-border-subtle border-y border-border-subtle">
       {
         sortedProjects.map((project) => {
           const formattedDate = new Date(
@@ -34,27 +46,25 @@ const sortedProjects = projects
           ).toLocaleDateString("en-us", {
             year: "numeric",
             month: "short",
-            day: "numeric",
+            day: "2-digit",
           });
           return (
-            <li class="grid grid-cols-[1fr] md:grid-cols-[1fr_auto] mb-3 md:gap-2 items-start">
-              <div class="title">
-                <a
-                  href={project.frontmatter.url}
-                  target="_blank"
-                  class="unset hover:text-text-link"
-                >
-                  <span>{project.frontmatter.title}</span>
-                  <span>
-                    <i class="ml-1 mr-1 text-[12px] pb-2 fa-solid fa-up-right-from-square" />
-                  </span>
-                </a>
-              </div>
-              <div class="text-text-muted text-sm italic pt-1">
-                <time datetime={project.frontmatter.date.toISOString()}>
-                  {formattedDate}
-                </time>
-              </div>
+            <li class="py-4 grid grid-cols-1 sm:grid-cols-[7.5rem_1fr] gap-1.5 sm:gap-5 items-baseline">
+              <time
+                datetime={project.frontmatter.date.toISOString()}
+                class="font-mono text-xs text-text-muted tabular-nums"
+              >
+                {formattedDate}
+              </time>
+              <a
+                href={project.frontmatter.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="unset font-medium text-text-heading hover:text-primary-main transition-colors"
+              >
+                <span>{project.frontmatter.title}</span>
+                <span class="ml-1 text-xs text-text-muted">↗</span>
+              </a>
             </li>
           );
         })

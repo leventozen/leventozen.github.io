@@ -12,24 +12,30 @@ const { references = [] } = Astro.props;
 
 {
   references.length > 0 && (
-    <section class="not-prose mt-12 pt-8 border-t border-text-muted/20">
-      <h2 class="m-0 mb-4 text-lg font-semibold text-text-heading">
+    <section class="not-prose mt-14 pt-8 border-t border-border-subtle">
+      <h2 class="font-heading m-0 mb-5 text-xl font-medium tracking-tight text-text-heading">
         References
       </h2>
-      <ol class="unset list-decimal pl-5 space-y-2 text-sm text-text-body">
-        {references.map((reference) => (
-          <li class="pl-1">
-            <a
-              href={reference.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="unset hover:text-text-link"
-            >
-              {reference.title}
-            </a>
-            {reference.note && (
-              <span class="text-text-muted"> — {reference.note}</span>
-            )}
+      <ol class="unset space-y-3">
+        {references.map((reference, index) => (
+          <li class="flex items-baseline gap-3 text-sm leading-relaxed">
+            <span class="font-mono text-xs text-text-muted tabular-nums shrink-0 w-5">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div class="min-w-0">
+              <a
+                href={reference.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="unset font-medium text-text-heading hover:text-primary-main underline decoration-border-strong underline-offset-4 hover:decoration-primary-main transition-colors"
+              >
+                {reference.title}
+                <span class="ml-1 text-xs text-text-muted no-underline">↗</span>
+              </a>
+              {reference.note && (
+                <span class="text-text-muted"> — {reference.note}</span>
+              )}
+            </div>
           </li>
         ))}
       </ol>

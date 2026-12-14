@@ -4,49 +4,108 @@ import PageLayout from "../layouts/PageLayout.astro";
 import {
   GITHUB_URL,
   MY_NAME,
-  SITE_TITLE,
+  SITE_NAME,
+  SITE_URL,
   TWITTER_URL,
 } from "../config";
+import { getAboutJsonLd } from "../lib/jsonld";
 
 const description =
-  "About Levent Anil Ozen, a software engineer writing about what he learns, builds, questions, and thinks about.";
+  "About Levent Anil Ozen — software engineer writing about security research, distributed systems, Linux networking, and production reliability.";
+
+const structuredData = getAboutJsonLd({
+  siteUrl: SITE_URL,
+  authorName: MY_NAME,
+  description,
+  sameAs: [GITHUB_URL, TWITTER_URL],
+});
 ---
 
 <PageLayout>
   <PageMeta
-    title={`About | ${SITE_TITLE}`}
+    title={`About | ${SITE_NAME}`}
     description={description}
     pagePath="/about/"
+    structuredData={structuredData}
     slot="meta"
   />
-  <article class="prose max-w-none prose-sleek" slot="main">
-    <p>
-      I’m {MY_NAME}, a software engineer and a curious human being.
-    </p>
-    <p>
-      Most of my work has been around building and operating software that needs
-      to work reliably in the real world. Along the way, I’ve become as
-      interested in the decisions behind these systems as I am in building them:
-      why something was designed a certain way, where abstractions stop being
-      helpful, what breaks in practice, and what we learn when it does.
-    </p>
-    <p>
-      My interests often lead me toward distributed systems, infrastructure,
-      reliability, and the fundamentals beneath the tools we use. But this blog
-      is not only about technology. It is a place for things I learn, build,
-      question, and think about. These are shaped by my own experiences rather
-      than presented as final answers.
-    </p>
-    <p>
-      You can find my work on <a
-        href={GITHUB_URL}
-        target="_blank"
-        rel="me noopener noreferrer">GitHub</a
-      > and follow me on <a
-        href={TWITTER_URL}
-        target="_blank"
-        rel="me noopener noreferrer">Twitter</a
-      >.
-    </p>
-  </article>
+  <div slot="main" class="max-w-2xl">
+    <header class="mb-8 pb-6 border-b border-border-subtle">
+      <p
+        class="font-mono text-xs uppercase tracking-widest text-primary-main m-0 mb-2"
+      >
+        About
+      </p>
+      <h1
+        class="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-text-heading m-0"
+      >
+        {MY_NAME}
+      </h1>
+    </header>
+
+    <article class="prose prose-sleek max-w-none">
+      <p>I’m {MY_NAME}, a software engineer and a curious human being.</p>
+      <p>
+        Most of my work has been around building and operating software that
+        needs to work reliably in the real world. Along the way, I’ve become as
+        interested in the decisions behind these systems as I am in building
+        them: why something was designed a certain way, where abstractions stop
+        being helpful, what breaks in practice, and what we learn when it does.
+      </p>
+      <p>
+        My interests often lead me toward distributed systems, infrastructure,
+        reliability, and the fundamentals beneath the tools we use. But this
+        blog is not only about technology. It is a place for things I learn,
+        build, question, and think about. These are shaped by my own experiences
+        rather than presented as final answers.
+      </p>
+    </article>
+
+    <section class="mt-10 pt-8 border-t border-border-subtle">
+      <h2
+        class="font-mono text-xs font-semibold uppercase tracking-widest text-text-muted m-0 mb-4"
+      >
+        Elsewhere
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="me noopener noreferrer"
+          class="unset surface-card surface-card-hover group flex items-center justify-between rounded-xl px-4 py-3"
+        >
+          <span class="font-medium text-sm text-text-heading group-hover:text-primary-main transition-colors">
+            GitHub
+          </span>
+          <span class="font-mono text-xs text-text-muted group-hover:text-primary-main transition-colors">
+            ↗
+          </span>
+        </a>
+        <a
+          href={TWITTER_URL}
+          target="_blank"
+          rel="me noopener noreferrer"
+          class="unset surface-card surface-card-hover group flex items-center justify-between rounded-xl px-4 py-3"
+        >
+          <span class="font-medium text-sm text-text-heading group-hover:text-primary-main transition-colors">
+            X / Twitter
+          </span>
+          <span class="font-mono text-xs text-text-muted group-hover:text-primary-main transition-colors">
+            ↗
+          </span>
+        </a>
+        <a
+          href="/rss.xml"
+          class="unset surface-card surface-card-hover group flex items-center justify-between rounded-xl px-4 py-3"
+        >
+          <span class="font-medium text-sm text-text-heading group-hover:text-primary-main transition-colors">
+            RSS Feed
+          </span>
+          <span class="font-mono text-xs text-text-muted group-hover:text-primary-main transition-colors">
+            ↗
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
 </PageLayout>

@@ -9,14 +9,16 @@ const { series, seriesPart } = Astro.props;
 
 {
   series && (
-    <p class="m-0 mb-2 text-sm text-text-muted">
-      {typeof seriesPart === "number" ? (
-        <>
-          Part {seriesPart}
-          <span aria-hidden="true"> · </span>
-        </>
-      ) : null}
-      {series}
-    </p>
+    <div class="mb-3">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-primary-main/25 bg-primary-main/10 px-3 py-0.5 font-mono text-[11px] font-medium text-primary-main">
+        {typeof seriesPart === "number" ? (
+          <>
+            <span>Part {seriesPart}</span>
+            <span aria-hidden="true" class="opacity-50">·</span>
+          </>
+        ) : null}
+        <span>{series}</span>
+      </span>
+    </div>
   )
 }

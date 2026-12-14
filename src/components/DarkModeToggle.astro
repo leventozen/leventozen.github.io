@@ -1,115 +1,92 @@
 ---
 ---
 
-<mode-toggle class="flex">
+<mode-toggle class="inline-flex">
   <button
-  class="justify-self-end bg-neutral-200 dark:bg-neutral-700 ml-4 inline-flex h-6 w-11 items-center rounded-full"
-  id="mode-toggle"
-  role="switch"
-  type="button"
-  tabindex="0"
-  aria-checked="false"
-  data-headlessui-state=""
-  ><span class="sr-only">Toggle dark mode</span><span
-    id="mode-circle"
-    class="light inline-block h-4 w-4 rounded-full bg-gradient-to-tr invisible"
-    ><span
-      class="absolute top-0 right-0 w-[10px] h-[10px] rounded-full bg-gray-700 scale-[0]"
-    ></span>
-  </span>
-</button>
+    id="mode-toggle"
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Toggle color theme"
+    title="Toggle light/dark mode"
+    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-text-muted hover:text-text-heading hover:border-border-strong transition-colors"
+  >
+    <!-- Sun icon (shown in dark mode to switch to light) -->
+    <svg
+      class="sun-icon hidden dark:block h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2"></path>
+      <path d="M12 20v2"></path>
+      <path d="m4.93 4.93 1.41 1.41"></path>
+      <path d="m17.66 17.66 1.41 1.41"></path>
+      <path d="M2 12h2"></path>
+      <path d="M20 12h2"></path>
+      <path d="m6.34 17.66-1.41 1.41"></path>
+      <path d="m19.07 4.93-1.41 1.41"></path>
+    </svg>
+    <!-- Moon icon (shown in light mode to switch to dark) -->
+    <svg
+      class="moon-icon block dark:hidden h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+  </button>
 </mode-toggle>
 
 <script>
   function updateHTMLTheme(mode: "light" | "dark") {
-    const themeColorMetaTag = document.head.querySelector(
-      'meta[name="theme-color"]'
-    );
-
+    const themeColorMetaTag = document.head.querySelector('meta[name="theme-color"]');
     if (mode === "dark") {
       document.documentElement.classList.remove("light");
       document.documentElement.classList.add("dark");
-      if (themeColorMetaTag) {
-        // @ts-ignore
-        themeColorMetaTag.content = "#0e141b";
-      }
+      if (themeColorMetaTag) themeColorMetaTag.setAttribute("content", "#0b0f17");
     } else {
       document.documentElement.classList.remove("dark");
       document.documentElement.classList.add("light");
-      if (themeColorMetaTag) {
-        // @ts-ignore
-        themeColorMetaTag.content = "#ffffff";
-      }
-    }
-  }
-
-  function updateStorageTheme(mode: "light" | "dark") {
-    sessionStorage.setItem("theme", mode);
-  }
-
-  function syncToggleUI(
-    iconElem: Element,
-    mode: "light" | "dark",
-    animate = false
-  ) {
-    iconElem.classList.remove("light", "dark");
-    iconElem.classList.add(mode);
-    if (animate && !iconElem.classList.contains("duration-300")) {
-      iconElem.classList.add("duration-300");
+      if (themeColorMetaTag) themeColorMetaTag.setAttribute("content", "#f4f2ec");
     }
   }
 
   class ModeToggle extends HTMLElement {
     constructor() {
       super();
-      let currentMode: "light" | "dark" =
-        document.documentElement.classList.contains("dark") ? "dark" : "light";
-
       const toggle = this.querySelector("button");
-      const iconElem = toggle?.querySelector("#mode-circle");
-      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      if (!toggle) return;
 
-      if (iconElem) {
-        syncToggleUI(iconElem, currentMode);
-        iconElem.classList.remove("invisible");
+      const syncAria = () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        toggle.setAttribute("aria-checked", String(isDark));
+      };
+      syncAria();
 
-        toggle?.addEventListener("click", () => {
-          const modeToSwitch = currentMode === "dark" ? "light" : "dark";
-          syncToggleUI(iconElem, modeToSwitch, true);
-          updateHTMLTheme(modeToSwitch);
-          updateStorageTheme(modeToSwitch);
-          currentMode = modeToSwitch;
-        });
-
-        media.addEventListener("change", (event) => {
-          if (sessionStorage.getItem("theme")) return;
-          const modeToSwitch = event.matches ? "dark" : "light";
-          syncToggleUI(iconElem, modeToSwitch, true);
-          updateHTMLTheme(modeToSwitch);
-          currentMode = modeToSwitch;
-        });
-      }
+      toggle.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        const next: "light" | "dark" = isDark ? "light" : "dark";
+        updateHTMLTheme(next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch {}
+        syncAria();
+      });
     }
   }
 
-  customElements.define("mode-toggle", ModeToggle);
+  if (!customElements.get("mode-toggle")) {
+    customElements.define("mode-toggle", ModeToggle);
+  }
 </script>
-
-<style>
-  .light {
-    transform: translateX(0.25rem);
-    background-image: linear-gradient(
-      to top right,
-      #f97316,
-      #f97316
-    );
-  }
-  .dark {
-    transform: translateX(1.5rem);
-    background-image: linear-gradient(
-      to top right,
-      #facc15,
-      #facc15
-    );
-  }
-</style>

@@ -1,6 +1,7 @@
 ---
 import { readAll } from "../../../lib/markdoc/read";
 import { blog } from "../../../lib/markdoc/frontmatter.schema";
+import { getReadingTime } from "../../../lib/reading-time";
 import { getPostsByTag, getTags } from "../../../lib/taxonomy";
 import PageLayout from "../../../layouts/PageLayout.astro";
 import PageMeta from "../../../components/PageMeta.astro";
@@ -31,8 +32,13 @@ const posts = await readAll({
   frontmatterSchema: blog,
 });
 
-const filteredPosts = getPostsByTag(posts, slug);
-const pageTitle = `${label} | ${SITE_TITLE}`;
+const filteredPosts = getPostsByTag(posts, slug).map((p) => ({
+  ...p,
+  readingTime: p.frontmatter.external
+    ? undefined
+    : getReadingTime(p.rawContent),
+}));
+const pageTitle = `#${label} | ${SITE_TITLE}`;
 const pageDescription = `Posts tagged with ${label}.`;
 ---
 
@@ -44,16 +50,35 @@ const pageDescription = `Posts tagged with ${label}.`;
     slot="meta"
   />
   <section slot="main">
-    <h1 class="text-2xl font-semibold text-text-heading m-0 mb-1">
-      {label}
-    </h1>
-    <p class="text-text-muted text-sm m-0 mb-6">
-      {filteredPosts.length}
-      {filteredPosts.length === 1 ? "post" : "posts"} with this tag
-    </p>
-    <PostList posts={filteredPosts} showTaxonomy={false} />
-    <p class="mt-8 text-sm text-text-muted">
-      <a href="/blog" class="unset hover:text-text-link">← All posts</a>
-    </p>
+    <div class="mb-6">
+      <a
+        href="/blog/"
+        class="unset inline-flex items-center gap-1.5 font-mono text-xs text-text-muted hover:text-primary-main transition-colors"
+      >
+        <span>←</span>
+        <span>All writing</span>
+      </a>
+    </div>
+
+    <header class="mb-8">
+      <p
+        class="font-mono text-xs uppercase tracking-widest text-primary-main m-0 mb-2"
+      >
+        Tag
+      </p>
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h1
+          class="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-text-heading m-0"
+        >
+          #{label}
+        </h1>
+        <span class="font-mono text-xs text-text-muted tabular-nums">
+          {filteredPosts.length}{" "}
+          {filteredPosts.length === 1 ? "article" : "articles"}
+        </span>
+      </div>
+    </header>
+
+    <PostList posts={filteredPosts} showTaxonomy={true} showDescription={true} />
   </section>
 </PageLayout>

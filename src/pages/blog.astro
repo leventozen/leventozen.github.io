@@ -1,10 +1,14 @@
 ---
 import { readAll } from "../lib/markdoc/read";
 import { blog } from "../lib/markdoc/frontmatter.schema";
+import { getReadingTime } from "../lib/reading-time";
+import { getCategories } from "../lib/taxonomy";
+import { getCategoryStyle } from "../lib/category-style";
 import PageLayout from "../layouts/PageLayout.astro";
 import PageMeta from "../components/PageMeta.astro";
 import PostList from "../components/PostList.astro";
-import { SITE_TITLE } from "../config";
+import { SITE_NAME, SITE_URL } from "../config";
+import { getCollectionJsonLd } from "../lib/jsonld";
 
 const posts = await readAll({
   directory: "blog",
@@ -13,21 +17,180 @@ const posts = await readAll({
 
 const sortedPosts = posts
   .filter((p) => p.frontmatter.draft !== true)
+  .map((p) => ({
+    ...p,
+    readingTime: p.frontmatter.external
+      ? undefined
+      : getReadingTime(p.rawContent),
+  }))
   .sort(
     (a, b) =>
       new Date(b.frontmatter.date).valueOf() -
       new Date(a.frontmatter.date).valueOf()
   );
+
+const categories = getCategories(sortedPosts);
+const pageDescription =
+  "Technical articles, security investigations, and hands-on labs on distributed systems, cryptography, Kubernetes, Linux networking, and reliability.";
+
+const structuredData = getCollectionJsonLd({
+  siteUrl: SITE_URL,
+  pagePath: "/blog/",
+  name: `Writing | ${SITE_NAME}`,
+  description: pageDescription,
+  items: sortedPosts.map((p) => ({
+    title: p.frontmatter.title,
+    url: p.frontmatter.external
+      ? p.frontmatter.url
+      : new URL(`/blog/${p.slug}/`, SITE_URL).toString(),
+    datePublished: p.frontmatter.date.toISOString(),
+  })),
+});
 ---
 
 <PageLayout>
   <PageMeta
-    title={`Blog | ${SITE_TITLE}`}
-    description="Technical articles about Kubernetes, Linux, networking, infrastructure, and software engineering."
+    title={`Writing | ${SITE_NAME}`}
+    description={pageDescription}
     pagePath="/blog/"
+    structuredData={structuredData}
     slot="meta"
   />
   <section slot="main">
-    <PostList posts={sortedPosts} />
+    <header class="mb-8">
+      <p
+        class="font-mono text-xs uppercase tracking-widest text-primary-main m-0 mb-2"
+      >
+        Archive
+      </p>
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h1
+          class="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-text-heading m-0"
+        >
+          Writing
+        </h1>
+        <span
+          id="archive-count"
+          class="font-mono text-xs text-text-muted tabular-nums"
+          data-total={sortedPosts.length}
+        >
+          {sortedPosts.length} {sortedPosts.length === 1 ? "article" : "articles"}
+        </span>
+      </div>
+      <p class="mt-3 max-w-2xl text-base text-text-muted leading-relaxed m-0">
+        Deep dives, experiments, and field notes on distributed systems,
+        infrastructure, security engineering, and reliability.
+      </p>
+
+      {
+        categories.length > 0 && (
+          <div
+            class="mt-6 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter articles by category"
+          >
+            <button
+              type="button"
+              data-filter-category="all"
+              aria-pressed="true"
+              class="filter-pill is-active cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-text-heading bg-text-heading px-3 py-1 font-mono text-xs text-bg-body transition-colors"
+            >
+              <span>All</span>
+              <span class="opacity-70 tabular-nums">{sortedPosts.length}</span>
+            </button>
+            {categories.map((cat) => {
+              const style = getCategoryStyle(cat.label);
+              return (
+                <button
+                  type="button"
+                  data-filter-category={cat.slug}
+                  aria-pressed="false"
+                  class="filter-pill cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-surface px-3 py-1 font-mono text-xs text-text-muted hover:border-border-strong hover:text-text-heading transition-colors"
+                >
+                  <span class:list={["h-1.5 w-1.5 rounded-full", style.dot]}></span>
+                  <span>{cat.label}</span>
+                  <span class="opacity-60 tabular-nums">{cat.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )
+      }
+    </header>
+
+    <div id="archive-list">
+      <PostList posts={sortedPosts} showDescription={true} />
+    </div>
   </section>
 </PageLayout>
+
+<script>
+  function initCategoryFilter() {
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(".filter-pill")
+    );
+    const rows = Array.from(
+      document.querySelectorAll<HTMLLIElement>("#archive-list .post-row")
+    );
+    const countEl = document.getElementById("archive-count");
+
+    if (buttons.length === 0 || rows.length === 0) return;
+
+    const applyFilter = (selected: string) => {
+      let visible = 0;
+
+      rows.forEach((row) => {
+        const cat = row.getAttribute("data-category") || "";
+        const match = selected === "all" || cat === selected;
+        row.style.display = match ? "" : "none";
+        if (match) visible += 1;
+      });
+
+      buttons.forEach((btn) => {
+        const isActive = btn.getAttribute("data-filter-category") === selected;
+        btn.setAttribute("aria-pressed", String(isActive));
+        if (isActive) {
+          btn.classList.add(
+            "is-active",
+            "border-text-heading",
+            "bg-text-heading",
+            "text-bg-body"
+          );
+          btn.classList.remove(
+            "border-border-subtle",
+            "bg-bg-surface",
+            "text-text-muted"
+          );
+        } else {
+          btn.classList.remove(
+            "is-active",
+            "border-text-heading",
+            "bg-text-heading",
+            "text-bg-body"
+          );
+          btn.classList.add(
+            "border-border-subtle",
+            "bg-bg-surface",
+            "text-text-muted"
+          );
+        }
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? "article" : "articles"}`;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      if (btn.getAttribute("data-bound") === "true") return;
+      btn.setAttribute("data-bound", "true");
+      btn.addEventListener("click", () => {
+        const cat = btn.getAttribute("data-filter-category") || "all";
+        applyFilter(cat);
+      });
+    });
+  }
+
+  initCategoryFilter();
+  document.addEventListener("astro:page-load", initCategoryFilter);
+</script>

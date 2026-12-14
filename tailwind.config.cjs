@@ -1,12 +1,14 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./src/**/*.astro"],
+  content: ["./src/**/*.{astro,ts,tsx,js,jsx}"],
   darkMode: "class",
   theme: {
     extend: {
       fontFamily: {
-        body: ["Open Sans", "sans-serif"],
-        heading: ["Open Sans", "sans-serif"],
+        body: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        heading: ["Newsreader", "Georgia", "Cambria", "serif"],
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        mono: ["JetBrains Mono", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       colors: {
         transparent: "transparent",
@@ -25,29 +27,24 @@ module.exports = {
         },
         bg: {
           body: "rgb(var(--color-bg-body) / <alpha-value>)",
+          surface: "rgb(var(--color-bg-surface) / <alpha-value>)",
+          subtle: "rgb(var(--color-bg-subtle) / <alpha-value>)",
           code: "rgb(var(--color-bg-code) / <alpha-value>)",
           selection: "rgb(var(--color-bg-selection) / <alpha-value>)",
         },
         border: {
+          subtle: "rgb(var(--color-border-subtle) / <alpha-value>)",
+          strong: "rgb(var(--color-border-strong) / <alpha-value>)",
           code: "rgb(var(--color-border-code) / <alpha-value>)",
         },
       },
-      typography: (theme) => ({
+      typography: () => ({
         DEFAULT: {
           css: {
-            a: {
-              "text-decoration": "none",
-              "background-repeat": "no-repeat",
-              "background-size": "100% 1.5px",
-              "background-position": "0 100%",
-              "background-image":
-                "linear-gradient(to right, rgb(var(--color-text-link)/1), rgb(var(--color-text-link)/1))",
-              "&:hover": {
-                color: "rgb(var(--color-text-link))",
-              },
-            },
+            maxWidth: "none",
             "h1, h2, h3, h4, h5": {
               color: "rgb(var(--color-text-heading))",
+              fontWeight: "600",
             },
             "code::before": {
               content: "none",
@@ -56,33 +53,27 @@ module.exports = {
               content: "none",
             },
             blockquote: {
-              border: "none",
-              position: "relative",
-              width: "96%",
-              margin: "0 auto",
-              "font-size": "1.0625em",
-              "padding-top": "1.5rem",
-              "padding-bottom": "0.5rem",
-              "padding-left": "1.5rem",
-              "padding-right": "1.5rem",
+              fontStyle: "normal",
+              borderLeftWidth: "3px",
+              borderLeftColor: "rgb(var(--color-primary-main))",
+              backgroundColor: "rgb(var(--color-bg-subtle))",
+              borderRadius: "0 0.5rem 0.5rem 0",
+              padding: "1rem 1.25rem",
+              marginTop: "1.5rem",
+              marginBottom: "1.5rem",
+              color: "rgb(var(--color-text-body))",
             },
-            "blockquote::before": {
-              "font-family": "Arial",
-              content: "'“'",
-              "font-size": "4em",
-              color: "rgb(var(--color-text-link))",
-              position: "absolute",
-              left: "-10px",
-              top: "-10px",
+            "blockquote p:first-of-type": {
+              marginTop: "0",
             },
-            "blockquote::after": {
-              content: "",
+            "blockquote p:last-of-type": {
+              marginBottom: "0",
             },
             "blockquote p:first-of-type::before": {
-              content: "",
+              content: "none",
             },
             "blockquote p:last-of-type::after": {
-              content: "",
+              content: "none",
             },
           },
         },
@@ -90,21 +81,20 @@ module.exports = {
           css: {
             "--tw-prose-body": "rgb(var(--color-text-body))",
             "--tw-prose-headings": "rgb(var(--color-text-heading))",
-            "--tw-prose-lead": "rgb(var(--color-text-body))",
-            "--tw-prose-links": "rgb(var(--color-text-body))",
+            "--tw-prose-lead": "rgb(var(--color-text-muted))",
+            "--tw-prose-links": "rgb(var(--color-text-link))",
             "--tw-prose-bold": "rgb(var(--color-text-bold))",
-            "--tw-prose-counters": "rgb(var(--color-text-body))",
-            "--tw-prose-bullets": "rgb(var(--color-text-body))",
-            "--tw-prose-hr": "rgb(var(--color-text-muted))",
+            "--tw-prose-counters": "rgb(var(--color-text-muted))",
+            "--tw-prose-bullets": "rgb(var(--color-border-strong))",
+            "--tw-prose-hr": "rgb(var(--color-border-subtle))",
             "--tw-prose-quotes": "rgb(var(--color-text-body))",
             "--tw-prose-quote-borders": "rgb(var(--color-primary-main))",
-            "--tw-prose-captions": "rgb(var(--color-primary-heading))",
-            "--tw-prose-quote-captions": "rgb(var(--color-primary-heading))",
+            "--tw-prose-captions": "rgb(var(--color-text-muted))",
             "--tw-prose-code": "rgb(var(--color-text-code))",
-            "--tw-prose-pre-code": "rgb(var(--color-text-code))",
-            "--tw-prose-pre-bg": "rgb(var(--color-bg-code))",
-            "--tw-prose-th-borders": "rgb(var(--color-text-muted))",
-            "--tw-prose-td-borders": "rgb(var(--color-text-muted))",
+            "--tw-prose-pre-code": "#e6edf3",
+            "--tw-prose-pre-bg": "#0d1117",
+            "--tw-prose-th-borders": "rgb(var(--color-border-strong))",
+            "--tw-prose-td-borders": "rgb(var(--color-border-subtle))",
           },
         },
       }),

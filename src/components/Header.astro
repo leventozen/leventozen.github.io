@@ -2,69 +2,104 @@
 import HeaderLink from "./HeaderLink.astro";
 import DarkModeToggle from "./DarkModeToggle.astro";
 import { GITHUB_URL, TWITTER_URL } from "../config";
+
+export interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
+const containerClass = wide ? "max-w-5xl" : "max-w-4xl";
 ---
 
-<header>
+<header
+  class="sticky top-0 z-40 border-b border-border-subtle/80 bg-bg-body/85 backdrop-blur-md"
+>
   <a
-    class="unset absolute z-10 left-[50%] -top-[100rem] translate-x-[-50%] bg-white text-black px-8 py-2 focus:top-[initial]"
+    class="unset sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 rounded-md bg-bg-surface px-3 py-1.5 text-sm font-medium text-text-heading shadow ring-1 ring-border-strong"
     href="#main"
   >
     Skip to content
   </a>
-  <nav>
-    <section class="text-text-bold">
-      <ul class="unset flex gap-4 [&>li]:p-0">
-        <li><HeaderLink href="/">Home</HeaderLink></li>
-        <li><HeaderLink href="/blog">Blog</HeaderLink></li>
-        <li><HeaderLink href="/about">About</HeaderLink></li>
-        <!-- <li><HeaderLink href="/projects">Projects</HeaderLink></li> -->
-      </ul>
-    </section>
-  </nav>
   <div
-    class="max-[375px]:hidden justify-self-end py-2 flex items-center content-center text-text-bold"
+    class:list={[
+      containerClass,
+      "mx-auto flex h-16 items-center justify-between px-5 sm:px-8",
+    ]}
   >
-    <a
-      class="unset text-xl ml-4 hover:text-text-link"
-      href={GITHUB_URL}
-      target="_blank"
-      rel="me noopener noreferrer"
-    >
-      <i class="fa-brands fa-github" aria-hidden="true" title="On GitHub"></i>
-      <span class="fa-sr-only">On GitHub</span>
-    </a>
-    <a
-      class="unset text-xl ml-4 hover:text-text-link"
-      href={TWITTER_URL}
-      target="_blank"
-      rel="me noopener noreferrer"
-    >
-      <i
-        class="fa-brands fa-twitter"
-        aria-hidden="true"
-        title="On Twitter"></i>
-      <span class="fa-sr-only">On Twitter</span>
-    </a>
-    <a
-      class="unset text-xl ml-4 hover:text-text-link"
-      href="/rss.xml"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <i class="fa-solid fa-rss" aria-hidden="true" title="RSS feed"></i>
-      <span class="fa-sr-only">RSS feed</span>
-    </a>
+    <div class="flex items-center gap-7">
+      <a
+        href="/"
+        class="unset group inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-text-heading"
+        aria-label="levent.dev home"
+      >
+        <span
+          class="inline-block h-2 w-2 rounded-full bg-primary-main transition-transform group-hover:scale-125"
+          aria-hidden="true"></span>
+        <span>levent.dev</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="unset flex items-center gap-5">
+          <li><HeaderLink href="/blog">Writing</HeaderLink></li>
+          <li><HeaderLink href="/about">About</HeaderLink></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <a
+        class="unset inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:text-text-heading hover:bg-bg-subtle transition-colors"
+        href={GITHUB_URL}
+        target="_blank"
+        rel="me noopener noreferrer"
+        aria-label="GitHub"
+        title="GitHub"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"></path>
+        </svg>
+      </a>
+
+      <a
+        class="unset hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:text-text-heading hover:bg-bg-subtle transition-colors"
+        href={TWITTER_URL}
+        target="_blank"
+        rel="me noopener noreferrer"
+        aria-label="X (Twitter)"
+        title="X"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+        </svg>
+      </a>
+
+      <a
+        class="unset inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:text-text-heading hover:bg-bg-subtle transition-colors"
+        href="/rss.xml"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="RSS feed"
+        title="RSS feed"
+      >
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 11a9 9 0 0 1 9 9"></path>
+          <path d="M4 4a16 16 0 0 1 16 16"></path>
+          <circle cx="5" cy="19" r="1"></circle>
+        </svg>
+      </a>
+
+      <div class="ml-1 pl-2 border-l border-border-subtle">
+        <DarkModeToggle />
+      </div>
+    </div>
   </div>
-  <DarkModeToggle />
 </header>
-<style>
-  header {
-    grid-area: header;
-    display: grid;
-    align-items: center;
-    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(
-        0,
-        max-content
-      );
-  }
-</style>

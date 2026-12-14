@@ -31,7 +31,13 @@ export default defineConfig({
   server: { port: SERVER_PORT },
   site: BASE_URL,
   integrations: [
-    sitemap(),
+    sitemap({
+      filter: (page) =>
+        !page.includes("/rss.xml") &&
+        !page.includes("/llms.txt") &&
+        !page.includes("/llms-full.txt") &&
+        !page.endsWith("/projects/"),
+    }),
     tailwind({
       config: { applyBaseStyles: false },
     }),

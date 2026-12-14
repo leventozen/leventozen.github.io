@@ -1,37 +1,52 @@
 ---
+import { GITHUB_URL, MY_NAME, TWITTER_URL } from "../config";
+
+export interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
+const containerClass = wide ? "max-w-5xl" : "max-w-4xl";
+const year = new Date().getFullYear();
 ---
 
-<footer class="text-sm leading-[1.75] mt-4">
+<footer class="mt-20 border-t border-border-subtle">
+  <div
+    class:list={[
+      containerClass,
+      "mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 px-5 sm:px-8 py-8 text-xs text-text-muted",
+    ]}
+  >
+    <div class="flex items-center gap-2 font-mono">
+      <span>© {year} {MY_NAME}</span>
+    </div>
+    <div class="flex items-center gap-5 font-mono">
+      <a href="/blog" class="unset hover:text-text-heading transition-colors">Writing</a>
+      <a href="/about" class="unset hover:text-text-heading transition-colors">About</a>
+      <a
+        href={GITHUB_URL}
+        target="_blank"
+        rel="me noopener noreferrer"
+        class="unset hover:text-text-heading transition-colors"
+      >
+        GitHub
+      </a>
+      <a
+        href={TWITTER_URL}
+        target="_blank"
+        rel="me noopener noreferrer"
+        class="unset hover:text-text-heading transition-colors"
+      >
+        X
+      </a>
+      <a
+        href="/rss.xml"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="unset hover:text-text-heading transition-colors"
+      >
+        RSS
+      </a>
+    </div>
+  </div>
 </footer>
-
-<style>
-  footer {
-    grid-area: footer;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .gradient-link {
-    position: relative;
-    box-decoration-break: clone;
-    text-decoration: none;
-  }
-
-  .gradient-link:hover:after {
-    transform: translateZ(0) scale(1);
-  }
-
-  .gradient-link:after {
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    content: "";
-    height: 2px;
-    position: absolute;
-    transform: translateZ(0) scaleX(0);
-    transform-origin: left center;
-    transition: all 0.15s ease-in-out;
-  }
-</style>

@@ -2,208 +2,325 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 
-    Tailwind colors listed here: https://tailwindcss.com/docs/customizing-colors
-    
-    Why colors are written in rgb format (255 255 255) instead of hex (#ffffff)
-    https://tailwindcss.com/docs/customizing-colors#using-css-variables 
-*/
 @layer base {
+  /* Light theme — warm editorial paper + deep ink + tactile elevated surfaces */
+  .theme-sleek {
+    --color-primary-main: 29 78 216;       /* cobalt-700 #1d4ed8 */
 
-    /* light theme */
-    .theme-sleek {
-        /* Tailwind orange-500 #f97316 */
-        --color-primary-main: 249 115 22;
+    --color-text-heading: 17 19 24;        /* deep editorial ink #111318 */
+    --color-text-bold: 17 19 24;           /* #111318 */
+    --color-text-body: 43 49 60;           /* crisp charcoal #2b313c */
+    --color-text-muted: 92 99 112;         /* warm slate #5c6370 */
+    --color-text-link: 29 78 216;          /* cobalt-700 #1d4ed8 */
+    --color-text-code: 24 29 39;           /* #181d27 */
+    --color-text-selection: 17 19 24;
 
-        /* Tailwind gray-700 #374151 */
-        --color-text-body: 55 65 81;
-        /* Tailwind gray-700 #374151 */
-        --color-text-heading: 55 65 81;
-        /* Tailwind gray-700 #374151 */
-        --color-text-bold: 55 65 81;
-        /* Tailwind gray-500 #6b7280 */
-        --color-text-muted: 107 114 128;
-        /* Tailwind orange-500 #f97316 */
-        --color-text-link: 249 115 22;
-        /* black */
-        --color-text-code: 0 0 0;
-        /* black */
-        --color-text-selection: 0 0 0;
+    --color-bg-body: 244 242 236;          /* warm alabaster paper #f4f2ec */
+    --color-bg-surface: 255 255 255;       /* crisp white card #ffffff */
+    --color-bg-subtle: 235 232 224;        /* warm stone tint #ebe8e0 */
+    --color-bg-code: 236 234 227;          /* warm inline code #eceae3 */
+    --color-bg-selection: 191 219 254;     /* blue-200 #bfdbfe */
 
-        /* white */
-        --color-bg-body: 255 255 255;
-        /* Tailwind orange-50 #fff7ed */
-        --color-bg-code: 255 247 237;
-        /* Tailwind amber-200 #fde68a */
-        --color-bg-selection: 253 230 138;
+    --color-border-subtle: 224 220 210;    /* warm hairline #e0dcd2 */
+    --color-border-strong: 199 194 182;    /* tactile hover border #c7c2b6 */
+    --color-border-code: 215 210 199;      /* #d7d2c7 */
+  }
 
-        /* Tailwind orange-100 #ffedd5 */
-        --color-border-code: 255 237 213;
+  /* Dark theme — deep carbon slate + crisp sky-blue accent */
+  .theme-sleek.dark {
+    --color-primary-main: 96 165 250;      /* blue-400 #60a5fa */
 
-    }
+    --color-text-heading: 248 250 252;     /* slate-50 #f8fafc */
+    --color-text-bold: 241 245 249;        /* slate-100 #f1f5f9 */
+    --color-text-body: 203 213 225;        /* slate-300 #cbd5e1 */
+    --color-text-muted: 148 163 184;       /* slate-400 #94a3b8 */
+    --color-text-link: 96 165 250;         /* blue-400 #60a5fa */
+    --color-text-code: 226 232 240;        /* slate-200 #e2e8f0 */
+    --color-text-selection: 248 250 252;
 
-    /* dark theme */
-    .theme-sleek.dark {
-        /* Tailwind yellow-400 #facc15 */
-        --color-primary-main: 250 204 21;
+    --color-bg-body: 11 15 23;             /* #0b0f17 */
+    --color-bg-surface: 17 24 39;          /* #111827 */
+    --color-bg-subtle: 23 31 46;           /* #171f2e */
+    --color-bg-code: 30 41 59;             /* slate-800 #1e293b */
+    --color-bg-selection: 30 64 175;       /* blue-800 #1e40af */
 
-        /* Tailwind stone-300 #d6d3d1 */
-        --color-text-body: 214 211 209;
-        /* white */
-        --color-text-heading: 255 255 255;
-        /* white */
-        --color-text-bold: 255 255 255;
-        /* Tailwind stone-400 #a8a29e */
-        --color-text-muted: 168 162 158;
-        /* Tailwind yellow-400 #facc15 */
-        --color-text-link: 250 204 21;
-        /* black */
-        --color-text-code: 255 255 255;
-        /* black */
-        --color-text-selection: 0 0 0;
+    --color-border-subtle: 30 41 59;       /* slate-800 #1e293b */
+    --color-border-strong: 51 65 85;       /* slate-700 #334155 */
+    --color-border-code: 51 65 85;         /* slate-700 #334155 */
+  }
 
-        /* #0e141b */
-        --color-bg-body: 14 20 27;
-        /* Tailwind yellow-500 #eab308 */
-        --color-bg-code: 234 179 8;
-        /* Tailwind yellow-300 #fde047 */
-        --color-bg-selection: 253 224 71;
+  html {
+    font-family: theme("fontFamily.body");
+    background-color: rgb(var(--color-bg-body));
+    color: rgb(var(--color-text-body));
+    font-size: 16px;
+    line-height: 1.75;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-        /* Tailwind yellow-100 #fef9c3 */
-        --color-border-code: 254 243 199;
-    }
+  h1,
+  h2 {
+    font-family: theme("fontFamily.heading");
+    letter-spacing: -0.02em;
+  }
 
-    :root {
-        font-family: theme('fontFamily.body');
-        background-color: theme('colors.bg.body');
-        color: theme('colors.text.body');
-        /* base font-size 1px larger for better visibility */
-        font-size: 1.0625em;
-        line-height: 1.75;
-        scroll-behavior: smooth;
-    }
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: theme("fontFamily.body");
+    letter-spacing: -0.015em;
+  }
 
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        font-family: theme('fontFamily.heading');
-    }
+  ::selection {
+    background: rgb(var(--color-bg-selection));
+    color: rgb(var(--color-text-selection));
+  }
 }
 
 @layer components {
+  /* Tactile elevated card surface — pops cleanly on warm paper & dark slate */
+  .surface-card {
+    background-color: rgb(var(--color-bg-surface));
+    border: 1px solid rgb(var(--color-border-subtle));
+    box-shadow:
+      0 1px 2px rgb(17 19 24 / 0.045),
+      0 10px 26px -14px rgb(17 19 24 / 0.11);
+  }
 
-    /* ------ GLOBAL STYLES - START ------ */
-    strong {
-        font-weight: 600;
-        color: theme('colors.text.bold');
-    }
+  html.dark .surface-card {
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.04),
+      0 12px 30px -16px rgb(0 0 0 / 0.65);
+  }
 
-    mark {
-        background-color: theme('colors.bg.selection');
-        color: theme('colors.text.selection');
-    }
+  .surface-card-hover {
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
 
-    /* 
-        if you want an anchor tag to not have this style, 
-        just add a class `unset` to it. 
-    */
-    a:not(.unset) {
-        text-decoration: none;
-        background-repeat: no-repeat;
-        background-size: 100% 1.5px;
-        background-position: 0 100%;
-        background-image:
-            linear-gradient(to right, theme('colors.text.link'), theme('colors.text.link'));
-    }
+  .surface-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--color-border-strong));
+    box-shadow:
+      0 2px 4px rgb(17 19 24 / 0.06),
+      0 16px 32px -14px rgb(17 19 24 / 0.16);
+  }
 
-    a:not(.unset):hover {
-        color: theme('colors.text.link');
-    }
+  html.dark .surface-card-hover:hover {
+    border-color: rgb(var(--color-primary-main) / 0.45);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+      0 18px 36px -14px rgb(0 0 0 / 0.8);
+  }
 
-    code:not(pre code):not(.unset) {
-        background-color: theme('colors.bg.code');
-        color: theme('colors.text.code');
-        padding: 0.125rem 0.25rem;
-        border-radius: 0.25rem;
-        font-size: 0.875em;
-        font-weight: 600;
-        border: 1px solid theme('colors.border.code');
-        margin-bottom: 1.25em;
-    }
+  /* Subtle technical dot grid for hero & editorial accents */
+  .bg-dot-grid {
+    background-image: radial-gradient(
+      rgb(var(--color-border-strong) / 0.72) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
 
-    html.dark code:not(pre code) {
-        background-color: rgb(var(--color-bg-code) / 0.15);
-        border-color: rgb(var(--color-border-code) / 0.15);
-    }
+  html.dark .bg-dot-grid {
+    background-image: radial-gradient(
+      rgb(var(--color-border-strong) / 0.4) 1px,
+      transparent 1px
+    );
+  }
 
-    ul:not(.unset):not(:where([class~="prose"] *)) {
-        padding-left: 0;
-        list-style: none;
-    }
+  /* Subtle atmospheric corner highlight for hero card */
+  .hero-ambient {
+    background:
+      radial-gradient(
+        60% 80% at 92% 0%,
+        rgb(29 78 216 / 0.085) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        45% 65% at 10% 100%,
+        rgb(225 29 72 / 0.045) 0%,
+        transparent 70%
+      );
+  }
 
-    ul:not(:where([class~="prose"] *))>li {
-        position: relative;
-        padding-left: 1.375rem;
-    }
+  html.dark .hero-ambient {
+    background:
+      radial-gradient(
+        60% 80% at 92% 0%,
+        rgb(96 165 250 / 0.12) 0%,
+        transparent 70%
+      ),
+      radial-gradient(
+        45% 65% at 10% 100%,
+        rgb(251 113 133 / 0.06) 0%,
+        transparent 70%
+      );
+  }
 
-    ul:not(.unset):not(:where([class~="prose"] *))>li::before {
-        position: absolute;
-        left: 0;
-        content: "»";
-        color: rgb(var(--color-text-muted));
-    }
+  strong {
+    font-weight: 600;
+    color: rgb(var(--color-text-bold));
+  }
 
-    ol:not(.unset):not(:where([class~="prose"] *)) {
-        padding-left: 1.125rem;
-    }
+  /* Refined editorial links inside prose */
+  .prose a:not(.unset) {
+    color: rgb(var(--color-text-heading));
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--color-primary-main) / 0.45);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
 
-    ol:not(.unset):not(:where([class~="prose"] *))>li::marker {
-        color: rgb(var(--color-text-muted))
-    }
+  .prose a:not(.unset):hover {
+    color: rgb(var(--color-text-link));
+    text-decoration-color: rgb(var(--color-text-link));
+  }
 
-    ul:not(.unset):not(:where([class~="prose"] *))>li,
-    ol:not(.unset):not(:where([class~="prose"] *))>li {
-        margin-top: 0.5em;
-        margin-bottom: 0.5em;
-    }
+  /* Calm, clean inline code */
+  .prose code:not(pre code):not(.unset) {
+    font-family: theme("fontFamily.mono");
+    background-color: rgb(var(--color-bg-code));
+    color: rgb(var(--color-text-code));
+    padding: 0.14rem 0.38rem;
+    border-radius: 0.325rem;
+    font-size: 0.85em;
+    font-weight: 500;
+    border: 1px solid rgb(var(--color-border-code));
+  }
 
-    ::selection {
-        background: theme('colors.bg.selection');
-        color: theme('colors.text.selection');
-    }
+  /* Prose headings spacing & scroll margin for sticky header + TOC */
+  .prose h2 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgb(var(--color-border-subtle));
+    scroll-margin-top: 5.5rem;
+  }
 
-    /* ------ GLOBAL STYLES - END ------ */
+  .prose h3 {
+    font-size: 1.2rem;
+    line-height: 1.35;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    scroll-margin-top: 5.5rem;
+  }
 
-    /* ------ REUSABLE UTILS - START ------ */
-    .animated-link {
-        position: relative;
-        box-decoration-break: clone;
-        text-decoration: none;
-    }
+  .prose h4 {
+    font-size: 1.05rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    scroll-margin-top: 5.5rem;
+  }
 
-    .animated-link:hover:after {
-        transform: translateZ(0) scale(1);
-    }
+  .prose p {
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+  }
 
-    .animated-link:after {
-        left: 0;
-        right: 0;
-        bottom: -3px;
-        content: "";
-        height: 2px;
-        position: absolute;
-        transform: translateZ(0) scaleX(0);
-        transform-origin: left center;
-        transition: all .150s ease-in-out;
-        background-image: linear-gradient(to right, theme('colors.text.link'), theme('colors.text.link'));
-    }
+  .prose hr {
+    border-color: rgb(var(--color-border-subtle));
+    margin-top: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
 
-    .animated-link.show:after {
-        transform: translateZ(0) scale(1);
-    }
+  /* Clean responsive tables in articles */
+  .prose table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 1.75rem;
+    margin-bottom: 1.75rem;
+    border: 1px solid rgb(var(--color-border-subtle));
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: rgb(var(--color-bg-surface));
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 2px rgb(17 19 24 / 0.04);
+  }
 
-    /* ------ REUSABLE UTILS - END ------ */
+  .prose thead {
+    background-color: rgb(var(--color-bg-subtle));
+  }
+
+  .prose thead th {
+    font-family: theme("fontFamily.body");
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: rgb(var(--color-text-muted));
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgb(var(--color-border-subtle));
+  }
+
+  .prose tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgb(var(--color-border-subtle));
+    vertical-align: top;
+  }
+
+  .prose tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Crisp image framing + dark-mode-friendly matte for light SVG diagrams */
+  .prose img {
+    border-radius: 0.75rem;
+    border: 1px solid rgb(var(--color-border-subtle));
+    margin-top: 1.75rem;
+    margin-bottom: 1.75rem;
+    background-color: rgb(var(--color-bg-surface));
+    box-shadow:
+      0 1px 2px rgb(17 19 24 / 0.045),
+      0 8px 20px -12px rgb(17 19 24 / 0.12);
+  }
+
+  html.dark .prose img[src$=".svg"] {
+    background-color: #ffffff;
+    padding: 0.5rem;
+    border-color: rgb(var(--color-border-strong));
+  }
+
+  /* Animated subtle underline for nav links */
+  .nav-link {
+    position: relative;
+    transition: color 0.15s ease;
+  }
+
+  .nav-link.is-active {
+    color: rgb(var(--color-text-heading));
+    font-weight: 500;
+  }
+
+  .nav-link.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: rgb(var(--color-primary-main));
+  }
+
+  /* Active TOC link highlight with left indicator bar */
+  .toc-link {
+    position: relative;
+  }
+
+  .toc-link.is-active {
+    color: rgb(var(--color-primary-main));
+    font-weight: 500;
+  }
 }

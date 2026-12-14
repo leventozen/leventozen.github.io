@@ -6,6 +6,7 @@ import BlogPostMeta from "../../components/BlogPostMeta.astro";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import { SITE_URL } from "../../config";
 import { getReadingTime } from "../../lib/reading-time";
+import { extractTocHeadings } from "../../lib/toc";
 
 export async function getStaticPaths() {
   const posts = await readAll({
@@ -55,6 +56,16 @@ const nextPost = newerPost
   ? { slug: newerPost.slug, title: newerPost.frontmatter.title }
   : undefined;
 const readingTime = getReadingTime(rawContent);
+const wordCount = rawContent
+  .replace(/```[\s\S]*?```/g, " ")
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
+const headings = extractTocHeadings(rawContent);
+const citations =
+  !frontmatter.external && frontmatter.references
+    ? frontmatter.references.map((r) => r.url)
+    : [];
 
 // Keep the trailing slash so og:url/canonical match the live GitHub Pages URL.
 const pagePath = `/blog/${slug}/`;
@@ -84,6 +95,7 @@ const seoTitle =
   tags={frontmatter.tags}
   series={frontmatter.external ? undefined : frontmatter.series}
   seriesPart={frontmatter.external ? undefined : frontmatter.seriesPart}
+  headings={headings}
   references={frontmatter.external ? [] : frontmatter.references}
 >
   <BlogPostMeta
@@ -93,6 +105,10 @@ const seoTitle =
     pagePath={pagePath}
     categories={frontmatter.categories}
     tags={frontmatter.tags}
+    wordCount={wordCount}
+    readingTimeMinutes={readingTime}
+    series={frontmatter.external ? undefined : frontmatter.series}
+    citations={citations}
     ogImageAbsoluteUrl={ogImageAbsoluteUrl}
     ogImageAltText={seoTitle}
     ogImageWidth={1200}

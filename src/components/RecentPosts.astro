@@ -1,24 +1,535 @@
 ---
 import { readAll } from "../lib/markdoc/read";
 import { blog } from "../lib/markdoc/frontmatter.schema";
+import { getReadingTime } from "../lib/reading-time";
+import { slugify } from "../lib/taxonomy";
+import { getCategoryStyle } from "../lib/category-style";
 import PostList from "./PostList.astro";
 
-const posts = await readAll({
-  directory: "blog",
-  frontmatterSchema: blog,
-});
-
-const recentPosts = posts
+const allPosts = (
+  await readAll({
+    directory: "blog",
+    frontmatterSchema: blog,
+  })
+)
   .filter((p) => p.frontmatter.draft !== true)
+  .map((p) => ({
+    ...p,
+    readingTime: p.frontmatter.external ? undefined : getReadingTime(p.rawContent),
+  }))
   .sort(
     (a, b) =>
       new Date(b.frontmatter.date).valueOf() -
       new Date(a.frontmatter.date).valueOf()
-  )
-  .slice(0, 10);
+  );
+
+// Featured deep dives (up to 2)
+const featuredPosts = allPosts
+  .filter((p) => !p.frontmatter.external && p.frontmatter.featured === true)
+  .slice(0, 2);
+
+// Group multi-part series
+const seriesMap = new Map<string, typeof allPosts>();
+for (const post of allPosts) {
+  if (!post.frontmatter.external && post.frontmatter.series) {
+    const existing = seriesMap.get(post.frontmatter.series) || [];
+    existing.push(post);
+    seriesMap.set(post.frontmatter.series, existing);
+  }
+}
+const seriesList = Array.from(seriesMap.entries())
+  .map(([name, items]) => ({
+    name,
+    category: items[0]?.frontmatter.categories?.[0],
+    posts: items.sort(
+      (a, b) => (a.frontmatter.seriesPart ?? 0) - (b.frontmatter.seriesPart ?? 0)
+    ),
+  }))
+  .filter((s) => s.posts.length >= 2);
 ---
 
-<section>
-  <h1 class="text-1xl">Recent Blog Posts</h1>
-  <PostList posts={recentPosts} />
-</section>
+<div class="space-y-14">
+  {
+    featuredPosts.length > 0 && (
+      <section aria-labelledby="featured-heading">
+        <div class="flex items-baseline justify-between mb-5">
+          <h2
+            id="featured-heading"
+            class="font-mono text-xs font-semibold uppercase tracking-widest text-text-muted m-0"
+          >
+            Featured Deep Dives
+          </h2>
+          <a
+            href="/blog/"
+            class="unset font-mono text-xs text-text-muted hover:text-primary-main transition-colors"
+          >
+            All writing →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {featuredPosts.map((post) => {
+            const category = post.frontmatter.categories?.[0];
+            const style = getCategoryStyle(category);
+            const tags = (post.frontmatter.tags ?? []).slice(0, 3);
+            const formattedDate = new Date(
+              post.frontmatter.date
+            ).toLocaleDateString("en-us", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+
+            return (
+              <article class="surface-card surface-card-hover group relative flex flex-col overflow-hidden rounded-2xl">
+                <!-- Minimal architectural visual header per discipline -->
+                <div
+                  class="relative h-28 overflow-hidden border-b border-border-subtle bg-bg-body/70 px-5 py-4"
+                  aria-hidden="true"
+                >
+                  <div class="pointer-events-none absolute inset-0 bg-dot-grid opacity-55"></div>
+                  {post.slug === "the-forgotten-foundation-of-cryptography-randomness" ? (
+                    <svg
+                      class="relative h-full w-full text-text-muted"
+                      viewBox="0 0 360 88"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        x="2"
+                        y="18"
+                        width="88"
+                        height="52"
+                        rx="8"
+                        class="fill-bg-surface stroke-border-strong"
+                        stroke-width="1.2"
+                      />
+                      <text
+                        x="46"
+                        y="41"
+                        text-anchor="middle"
+                        class="fill-text-muted font-mono text-[8.5px] font-medium"
+                      >
+                        ENTROPY
+                      </text>
+                      <text
+                        x="46"
+                        y="56"
+                        text-anchor="middle"
+                        class="fill-rose-600 dark:fill-rose-400 font-mono text-[9.5px] font-semibold"
+                      >
+                        TRNG / PRNG
+                      </text>
+
+                      <path
+                        d="M90 36 H148"
+                        class="stroke-emerald-600 dark:stroke-emerald-400"
+                        stroke-width="1.5"
+                      />
+                      <path
+                        d="M90 52 H148"
+                        class="stroke-rose-600 dark:stroke-rose-400"
+                        stroke-width="1.5"
+                        stroke-dasharray="4 3"
+                      />
+
+                      <rect
+                        x="148"
+                        y="18"
+                        width="76"
+                        height="52"
+                        rx="8"
+                        class="fill-bg-surface stroke-border-strong"
+                        stroke-width="1.2"
+                      />
+                      <text
+                        x="186"
+                        y="41"
+                        text-anchor="middle"
+                        class="fill-text-muted font-mono text-[8.5px] font-medium"
+                      >
+                        LINK / GUARD
+                      </text>
+                      <text
+                        x="186"
+                        y="56"
+                        text-anchor="middle"
+                        class="fill-text-heading font-mono text-[9.5px] font-semibold"
+                      >
+                        #ifndef 0
+                      </text>
+
+                      <path
+                        d="M224 44 H268"
+                        class="stroke-border-strong"
+                        stroke-width="1.5"
+                      />
+                      <polygon
+                        points="266,40 273,44 266,48"
+                        class="fill-text-muted"
+                      />
+
+                      <rect
+                        x="274"
+                        y="18"
+                        width="84"
+                        height="52"
+                        rx="8"
+                        class="fill-bg-surface"
+                      />
+                      <rect
+                        x="274"
+                        y="18"
+                        width="84"
+                        height="52"
+                        rx="8"
+                        class="fill-rose-600/10 stroke-rose-600/40 dark:fill-rose-400/15 dark:stroke-rose-400/45"
+                        stroke-width="1.2"
+                      />
+                      <text
+                        x="316"
+                        y="41"
+                        text-anchor="middle"
+                        class="fill-rose-700 dark:fill-rose-300 font-mono text-[8.5px] font-semibold"
+                      >
+                        256-BIT KEY
+                      </text>
+                      <text
+                        x="316"
+                        y="56"
+                        text-anchor="middle"
+                        class="fill-text-muted font-mono text-[8.5px]"
+                      >
+                        ≠ 256-bit secret
+                      </text>
+                    </svg>
+                  ) : post.slug === "a-backup-is-not-a-recovery-plan-running-a-restore-drill" ? (
+                    <svg
+                      class="relative h-full w-full text-text-muted"
+                      viewBox="0 0 360 88"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <line
+                        x1="28"
+                        y1="44"
+                        x2="332"
+                        y2="44"
+                        class="stroke-border-strong"
+                        stroke-width="1.5"
+                        stroke-dasharray="3 3"
+                      />
+                      <line
+                        x1="28"
+                        y1="44"
+                        x2="245"
+                        y2="44"
+                        class="stroke-emerald-600 dark:stroke-emerald-400"
+                        stroke-width="2"
+                      />
+
+                      <g>
+                        <rect
+                          x="4"
+                          y="20"
+                          width="76"
+                          height="48"
+                          rx="8"
+                          class="fill-bg-surface stroke-border-strong"
+                          stroke-width="1.2"
+                        />
+                        <text
+                          x="42"
+                          y="41"
+                          text-anchor="middle"
+                          class="fill-text-muted font-mono text-[8.5px]"
+                        >
+                          01 ARTIFACT
+                        </text>
+                        <text
+                          x="42"
+                          y="55"
+                          text-anchor="middle"
+                          class="fill-text-heading font-mono text-[9.5px] font-semibold"
+                        >
+                          PG + CH
+                        </text>
+                      </g>
+
+                      <g>
+                        <rect
+                          x="100"
+                          y="20"
+                          width="76"
+                          height="48"
+                          rx="8"
+                          class="fill-bg-surface stroke-border-strong"
+                          stroke-width="1.2"
+                        />
+                        <text
+                          x="138"
+                          y="41"
+                          text-anchor="middle"
+                          class="fill-text-muted font-mono text-[8.5px]"
+                        >
+                          02 VERIFY
+                        </text>
+                        <text
+                          x="138"
+                          y="55"
+                          text-anchor="middle"
+                          class="fill-emerald-700 dark:fill-emerald-300 font-mono text-[9.5px] font-semibold"
+                        >
+                          RPO CHECK
+                        </text>
+                      </g>
+
+                      <g>
+                        <rect
+                          x="196"
+                          y="20"
+                          width="76"
+                          height="48"
+                          rx="8"
+                          class="fill-bg-surface"
+                        />
+                        <rect
+                          x="196"
+                          y="20"
+                          width="76"
+                          height="48"
+                          rx="8"
+                          class="fill-emerald-600/10 stroke-emerald-600/40 dark:fill-emerald-400/15 dark:stroke-emerald-400/45"
+                          stroke-width="1.2"
+                        />
+                        <text
+                          x="234"
+                          y="41"
+                          text-anchor="middle"
+                          class="fill-emerald-700 dark:fill-emerald-300 font-mono text-[8.5px] font-semibold"
+                        >
+                          03 DRILL
+                        </text>
+                        <text
+                          x="234"
+                          y="55"
+                          text-anchor="middle"
+                          class="fill-text-heading font-mono text-[9.5px] font-semibold"
+                        >
+                          RESTORE ✓
+                        </text>
+                      </g>
+
+                      <g>
+                        <rect
+                          x="292"
+                          y="20"
+                          width="64"
+                          height="48"
+                          rx="8"
+                          class="fill-bg-surface stroke-border-strong"
+                          stroke-width="1.2"
+                        />
+                        <text
+                          x="324"
+                          y="41"
+                          text-anchor="middle"
+                          class="fill-text-muted font-mono text-[8.5px]"
+                        >
+                          04 ISOLATE
+                        </text>
+                        <text
+                          x="324"
+                          y="55"
+                          text-anchor="middle"
+                          class="fill-text-heading font-mono text-[9px] font-medium"
+                        >
+                          CLEANUP
+                        </text>
+                      </g>
+                    </svg>
+                  ) : (
+                    <svg
+                      class="relative h-full w-full text-text-muted"
+                      viewBox="0 0 360 88"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <line
+                        x1="40"
+                        y1="44"
+                        x2="320"
+                        y2="44"
+                        class="stroke-border-strong"
+                        stroke-width="1.5"
+                      />
+                      <circle cx="80" cy="44" r="14" class="fill-bg-surface stroke-primary-main" stroke-width="1.5" />
+                      <circle cx="180" cy="44" r="14" class="fill-bg-surface stroke-border-strong" stroke-width="1.5" />
+                      <circle cx="280" cy="44" r="14" class="fill-bg-surface stroke-primary-main" stroke-width="1.5" />
+                    </svg>
+                  )}
+                </div>
+
+                <!-- Card content -->
+                <div class="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      {category && (
+                        <span
+                          class:list={[
+                            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-medium",
+                            style.badge,
+                          ]}
+                        >
+                          <span class:list={["h-1.5 w-1.5 rounded-full", style.dot]}></span>
+                          <span>{category}</span>
+                        </span>
+                      )}
+                      {post.readingTime && (
+                        <span class="font-mono text-xs text-text-muted tabular-nums">
+                          {post.readingTime} min read
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 class="font-heading text-xl sm:text-[1.4rem] font-medium leading-snug text-text-heading group-hover:text-primary-main transition-colors m-0">
+                      <a
+                        href={`/blog/${post.slug}/`}
+                        class="unset after:absolute after:inset-0"
+                      >
+                        {post.frontmatter.title}
+                      </a>
+                    </h3>
+
+                    {!post.frontmatter.external && post.frontmatter.description && (
+                      <p class="mt-3 text-sm text-text-muted leading-relaxed line-clamp-3 m-0">
+                        {post.frontmatter.description}
+                      </p>
+                    )}
+
+                    {tags.length > 0 && (
+                      <div class="mt-4 flex flex-wrap gap-1.5">
+                        {tags.map((tag) => (
+                          <span class="rounded bg-bg-subtle px-2 py-0.5 font-mono text-[11px] text-text-muted">
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="mt-6 pt-4 border-t border-border-subtle flex items-center justify-between font-mono text-xs text-text-muted">
+                    <time datetime={post.frontmatter.date.toISOString()}>
+                      {formattedDate}
+                    </time>
+                    <span class="inline-flex items-center gap-1 font-medium text-text-heading group-hover:text-primary-main transition-colors">
+                      <span>Read article</span>
+                      <span class="transition-transform group-hover:translate-x-0.5">→</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    seriesList.length > 0 && (
+      <section aria-labelledby="series-heading">
+        <div class="flex items-baseline justify-between mb-5">
+          <h2
+            id="series-heading"
+            class="font-mono text-xs font-semibold uppercase tracking-widest text-text-muted m-0"
+          >
+            Hands-on Series
+          </h2>
+        </div>
+
+        <div class="space-y-5">
+          {seriesList.map((series) => {
+            const seriesStyle = getCategoryStyle(series.category);
+            return (
+              <div class="surface-card rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-border-subtle">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <span class="font-mono text-[11px] uppercase tracking-wider text-primary-main font-semibold">
+                        {series.posts.length}-Part Series
+                      </span>
+                      {series.category && (
+                        <>
+                          <span class="text-text-muted/50">·</span>
+                          <a
+                            href={`/blog/category/${slugify(series.category)}/`}
+                            class="unset inline-flex items-center gap-1.5 font-mono text-[11px] text-text-muted hover:text-text-heading"
+                          >
+                            <span class:list={["h-1.5 w-1.5 rounded-full", seriesStyle.dot]}></span>
+                            <span>{series.category}</span>
+                          </a>
+                        </>
+                      )}
+                    </div>
+                    <h3 class="font-heading text-xl sm:text-2xl font-medium text-text-heading m-0">
+                      {series.name}
+                    </h3>
+                  </div>
+                  <span class="font-mono text-xs text-text-muted">
+                    Linux namespaces → CNI → kube-proxy
+                  </span>
+                </div>
+
+                <ol class="unset grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {series.posts.map((post, idx) => {
+                    const partNum = String(
+                      post.frontmatter.seriesPart ?? idx + 1
+                    ).padStart(2, "0");
+                    return (
+                      <li>
+                        <a
+                          href={`/blog/${post.slug}/`}
+                          class="unset group flex items-start justify-between gap-3 rounded-xl border border-border-subtle/80 bg-bg-body/75 p-3.5 hover:border-primary-main/50 hover:bg-bg-surface transition-all"
+                        >
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="font-mono text-xs font-semibold text-primary-main pt-0.5 shrink-0 tabular-nums">
+                              {partNum}
+                            </span>
+                            <span class="text-sm font-medium text-text-heading group-hover:text-primary-main transition-colors leading-snug">
+                              {post.frontmatter.title}
+                            </span>
+                          </div>
+                          {post.readingTime && (
+                            <span class="font-mono text-[11px] text-text-muted shrink-0 pt-0.5 tabular-nums">
+                              {post.readingTime}m
+                            </span>
+                          )}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="recent-heading">
+    <div class="flex items-baseline justify-between mb-4">
+      <h2
+        id="recent-heading"
+        class="font-mono text-xs font-semibold uppercase tracking-widest text-text-muted m-0"
+      >
+        All Writing
+      </h2>
+      <span class="font-mono text-xs text-text-muted tabular-nums">
+        {allPosts.length} {allPosts.length === 1 ? "article" : "articles"}
+      </span>
+    </div>
+    <PostList posts={allPosts} />
+  </section>
+</div>
